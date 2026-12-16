@@ -7,7 +7,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#eee;--card:#25272e;--warn:#ff7a8a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15161a;--fg:#eee;--card:#25272e;--warn:#ff7a8a;color-scheme:dark}
 *{box-sizing:inherit}
-body{margin:0;padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;display:grid;gap:12px;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
+body{margin:0;padding:10px 10px 14px;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;display:grid;gap:12px;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 @media(min-width:900px){body{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){body{padding-left:8px;padding-right:8px;gap:9px}canvas{height:48vh;min-height:280px}.row{gap:3px}.lab{width:28px}.box{height:38px;font-size:16px}.sub{margin-right:3px}#btns{display:flex;flex-wrap:wrap;gap:2px}#btns button{flex:1 1 auto;min-height:46px}}
 canvas{width:100%;height:min(62vh,600px);display:block;background:var(--card);border-radius:10px;touch-action:none}
@@ -22,14 +22,64 @@ button{font:inherit;min-height:44px;padding:10px 13px;margin:3px 2px;border:0;bo
 .chip{font-size:24px;min-width:58px;min-height:52px;padding:6px 22px;touch-action:none}
 #ghost{position:fixed;pointer-events:none;font-size:42px;color:var(--warn);display:none;transform:translate(-50%,-100%)}
 #msg{color:var(--warn);min-height:2.6em;margin:6px 0}
-#info{white-space:pre-line;line-height:1.45}
+#info{line-height:1.45}
+#sp{height:84px!important;min-height:0!important;margin-top:10px}
+#pt{grid-column:1/-1;display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(7,auto) 8px repeat(2,auto);gap:2px;max-width:900px;width:100%;margin:0 auto}
+.el{aspect-ratio:1/1.08;border:0;border-top:3px solid var(--c);border-radius:4px;padding:0;margin:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;background:var(--card);font-size:clamp(8px,2.5vw,13px)}
+.el small{font-size:.6em;opacity:.7}
+.el.on{background:var(--c);color:#fff}
+#spnote{white-space:pre-line;font-size:12px;line-height:1.5;margin:8px 0 2px;opacity:.9}
+:root{--muted:#737782;--line:rgba(127,127,127,.22);--accent:#4778d0}
+body{max-width:1500px;margin:0 auto;padding:18px;gap:14px;align-items:start}
+.panel{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.045)}
+.periodic-panel #pt{max-width:100%}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.section-head h2{font-size:17px;line-height:1.2;margin:0 0 4px;font-weight:700}
+.section-head p,.section-desc{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+.step-tag{white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--muted);background:var(--card);padding:5px 8px;border-radius:20px}
+.hint{font-size:11px;color:var(--muted);margin:7px 2px 10px}
+.subsection{border-top:1px solid var(--line);padding-top:13px;margin-top:16px}
+.subsection h3{font-size:14px;margin:0 0 5px}
+.subsection .section-desc{margin-bottom:9px}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.info-card{background:var(--card);border-radius:9px;padding:10px;min-width:0}
+.info-card.wide{grid-column:1/-1}
+.info-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.info-value{font-size:13px;font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.info-detail{font-size:12px;line-height:1.45;margin-top:4px;color:var(--muted)}
+.note{white-space:pre-line;font-size:12px;line-height:1.5;margin:8px 0 2px;color:var(--muted)}
+.spin-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;color:var(--muted)}
+.spin-tools button{margin:0}
+#btns{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#btns button{margin:0;font-size:12px;padding:8px 10px;min-height:38px}
+[hidden]{display:none!important}
+.view-panel{grid-column:1/-1;padding:10px 14px}
+.view-toggles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.view-toggles b{font-size:12px;color:var(--muted);margin-right:4px}
+.tg{position:relative;cursor:pointer}
+.tg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tg span{display:block;padding:9px 13px;border-radius:20px;background:var(--card);font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.tg input:checked+span{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.section-head+.subsection{border-top:0;margin-top:0;padding-top:0}
+#msg{min-height:1.5em;margin:10px 0 0;font-size:12px}
+#boxes{overflow-x:auto;padding:3px 0 8px}
+@media(min-width:900px){body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:899px){body{display:flex;flex-direction:column}.panel{width:100%}}
+@media(max-width:600px){body{padding:8px}.panel{padding:12px;border-radius:11px}.section-head h2{font-size:15px}.info-grid{grid-template-columns:1fr 1fr}.step-tag{font-size:9px}#pt{gap:1px}.el{font-size:clamp(7px,2.5vw,11px)}}
 </style></head><body>
-<div><canvas id="c" aria-label="Drehbares 3D-Orbitalmodell"></canvas>
-<div style="font-size:12px;opacity:.72;margin:5px 2px">Touch: mit einem Finger drehen · mit zwei Fingern zoomen</div>
-<div id="btns"></div>
-<div id="info"></div></div>
-<div><div>Elektron ziehen: <button class="chip" data-s="u">↑</button><button class="chip" data-s="d">↓</button></div>
-<div id="boxes"></div><div id="msg"></div></div>
+<section class="panel view-panel" aria-label="Anzeige"><div class="view-toggles" id="tg"><b>Anzeigen:</b></div></section>
+<section class="panel periodic-panel" id="sec-pt"><div class="section-head"><div><h2>Periodensystem</h2><p>Element auswählen, um das Atom aufzubauen.</p></div><span class="step-tag">01 · Element</span></div><div id="pt" role="group" aria-label="Periodensystem: Element antippen, um es nachzubauen"></div></section>
+<section class="panel model-panel"><div class="section-head"><div><h2>3D-Atommodell</h2><p>Elektronenverteilung und räumliche Orbitale.</p></div><span class="step-tag">02 · Modell</span></div><div id="sec-3d"><canvas id="c" aria-label="Drehbares 3D-Orbitalmodell"></canvas>
+<div class="hint">Touch: mit einem Finger drehen · mit zwei Fingern zoomen</div><div id="btns"></div></div>
+</section>
+<section class="panel details-panel"><div class="section-head"><div><h2>Atomdaten</h2><p>Zustand, Energieniveaus und Spektrum.</p></div><span class="step-tag">03 · Daten</span></div>
+<div class="subsection" id="sec-info"><h3>Atomzustand</h3><div id="info"></div></div>
+<div class="subsection" id="sec-levels"><h3>Energieniveaus</h3><p class="section-desc">Mögliche Zustände und Übergänge zwischen ihnen.</p><canvas id="levels" aria-label="Energieniveaus und mögliche Emissionsübergänge" style="height:220px"></canvas><div id="levelnote" class="note"></div></div>
+<div class="subsection" id="sec-sp"><h3>Spektrum</h3><p class="section-desc">Spektrallinien als Folge von Elektronenübergängen.</p><canvas id="sp" aria-label="Absorptionsspektrum"></canvas><div id="spnote" class="note"></div></div></section>
+<section class="panel controls-panel" id="sec-ctl"><div class="section-head"><div><h2>Elektronen konfigurieren</h2><p>Elektronen per Drag-and-drop in Orbitale setzen.</p></div><span class="step-tag">04 · Aufbau</span></div>
+<div class="spin-tools"><span>Elektron hinzufügen:</span><button class="chip" data-s="u" aria-label="Elektron mit Spin up">↑</button><button class="chip" data-s="d" aria-label="Elektron mit Spin down">↓</button></div>
+<div id="boxes"></div><div id="msg" role="status"></div></section>
 <div id="ghost"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -40,6 +90,10 @@ const ORDER=[...SUBS].sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[0]-b[0]);
 const EXC={24:"3d5 4s1",29:"3d10 4s1",41:"4d4 5s1",42:"4d5 5s1",44:"4d7 5s1",45:"4d8 5s1",46:"4d10 5s0",47:"4d10 5s1",57:"4f0 5d1",58:"4f1 5d1",64:"4f7 5d1",78:"5d9 6s1",79:"5d10 6s1",89:"5f0 6d1",90:"5f0 6d2",91:"5f2 6d1",92:"5f3 6d1",93:"5f4 6d1",96:"5f7 6d1",103:"6d0 7p1"};
 function ground(Z){const g={};let left=Z;for(const[n,l]of ORDER){const c=Math.min(4*l+2,left);if(c)g[n+L[l]]=c;left-=c}
 for(const e of (EXC[Z]||"").split(" ").filter(x=>x)){const k=e.slice(0,2),v=+e.slice(2);if(v)g[k]=v;else delete g[k]}return g}
+const periodOf=Z=>[2,10,18,36,54,86,118].findIndex(x=>Z<=x)+1;
+function groupBlock(Z){if(Z>=57&&Z<=71)return"Lanthanoide (f-Block)";if(Z>=89&&Z<=103)return"Actinoide (f-Block)";if(Z==2)return"Gruppe 18, s-Block";
+ const g=ground(Z),per=periodOf(Z),p=g[per+"p"]||0,d=per>3?g[(per-1)+"d"]||0:0,s=g[per+"s"]||0;
+ return p?`Gruppe ${12+p}, p-Block`:d?`Gruppe ${d+s}, d-Block`:`Gruppe ${s}, s-Block`}
 
 let occ={},sel="1,0,0",view=0,spin=true,msg="";
 const $=id=>document.getElementById(id);
@@ -97,8 +151,7 @@ function draw3d(){
  if(view===0){
   const N=Math.max(150,Math.min(600,12000/(total()||1)));
   for(const k of keys)lim=Math.max(lim,cloud(k,N*occ[k].length,COL[k.split(",")[1]],z(k),.6));
-  if(!keys.length)lim=1;
-  else lim=Math.max(lim,cloud(sel,1500,"#888888",z(sel),.35));
+  lim=Math.max(lim,cloud(sel,1500,"#888888",z(sel),.35));
  }else if(view===1){
   if(!keys.length)keys=[sel];
   const many=keys.length>1;
@@ -106,25 +159,133 @@ function draw3d(){
  }
  content.scale.setScalar(1.15/(lim||1));
 }
+
+/* Absorptionsspektrum: H exakt (Rydberg), Alkalimetalle per Quantendefekt-Näherung */
+const QD={1:{n0:1,d:[0,0,0,0]},3:{n0:2,d:[.40,.047,.002,0]},11:{n0:3,d:[1.348,.855,.015,.0016]},19:{n0:4,d:[2.18,1.71,.28,.01]},37:{n0:5,d:[3.13,2.65,1.35,.016]},55:{n0:6,d:[4.05,3.58,2.47,.033]}};
+const LMIN=(Z,l)=>l<2?QD[Z].n0:l==2?{1:3,3:3,11:3,19:3,37:4,55:5}[Z]:4;
+const En=(Z,n,l)=>-13.605693/(n-QD[Z].d[l])**2;
+function lines(Z,sl){const q=QD[Z],[sn,sL]=sl.split(",").map(Number),ok=sn>=q.n0&&sn<=8&&sn>=LMIN(Z,sL),ni=ok?sn:q.n0,li=ok?sL:0,out=[];
+ if(Z==1){for(let nf=ni+1;nf<=16;nf++)out.push({w:1239.842/(13.605693*(1/ni**2-1/nf**2)),t:ni+"→"+nf});
+  return{ls:out,low:"n="+ni+(["Lyman","Balmer","Paschen","Brackett","Pfund"][ni-1]?" ("+["Lyman","Balmer","Paschen","Brackett","Pfund"][ni-1]+"-Serie)":"")}}
+ const Ei=En(Z,ni,li);
+ for(const lf of[li-1,li+1]){if(lf<0||lf>3)continue;
+  for(let nf=LMIN(Z,lf);nf<=16;nf++){const d=En(Z,nf,lf)-Ei;if(d>1e-6)out.push({w:1239.842/d,t:ni+L[li]+"→"+nf+L[lf]})}}
+ return{ls:out,low:ni+L[li]}}
+function wl2rgb(w){let r=0,g=0,b=0;if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else r=1;
+ const f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(750-w)/50:1;return[r,g,b].map(v=>Math.round(255*Math.pow(v*f,.8)))}
+
+/* Energieniveaus: obere Zustände fallen unter Photonenaussendung auf den gewählten Zustand zurück. */
+function energyLevels(N){if(!$("levels").clientWidth)return;
+ const cv=$("levels"),ctx=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+ cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle="#111";ctx.fillRect(0,0,W,H);
+ if(!N){$("levelnote").textContent="Energieniveaus: Wähle ein Element im Periodensystem oder baue ein Atom.";return}
+ if(!QD[N]){
+  $("levelnote").textContent=`Für ${EL[N-1][1]} ist in diesem Modell kein quantitatives Energieniveauschema hinterlegt. Das Spektrum-Modell ist derzeit auf H, Li, Na, K, Rb und Cs beschränkt.`;
+  ctx.fillStyle="#bbb";ctx.font="12px system-ui";ctx.fillText("Kein quantitatives Energieniveauschema für dieses Element",12,28);return
+ }
+ const {ls,low}=lines(N,sel),[sn,sL]=sel.split(",").map(Number),q=QD[N];
+ const valid=sn>=q.n0&&sn<=8&&sn>=LMIN(N,sL);
+ const selectedN=N===1?sn:(valid?sn:q.n0);
+ const selectedL=N===1?0:(valid?sL:0);
+ const E=(n,l)=>N===1?-13.605693/(n*n):En(N,n,l);
+ const base=E(selectedN,selectedL),levels=[];
+ if(N===1){for(let n=selectedN;n<=Math.min(8,selectedN+5);n++)levels.push({n,l:0,e:E(n,0),label:"n = "+n})}
+ else{
+  for(let n=q.n0;n<=Math.min(8,q.n0+4);n++)for(let l=0;l<=Math.min(3,n-1);l++)if(n>=LMIN(N,l))levels.push({n,l,e:E(n,l),label:n+L[l]});
+ }
+ const minE=Math.min(...levels.map(v=>v.e),base),maxE=0,top=18,bottom=H-24;
+ const y=e=>bottom-(e-minE)/(maxE-minE||1)*(bottom-top);
+ const x0=N===1?56:100,x1=W-22;
+ ctx.fillStyle="#bbb";ctx.font="10px system-ui";ctx.fillText("Energie ↑",8,12);
+ const ly=new Map(),cols={},lx=v=>N===1?x0-8:x0-8-v.l*26;
+ for(const v of levels)(cols[N===1?0:v.l]??=[]).push(v);
+ for(const g of Object.values(cols)){let prev=-1e9;for(const v of g.sort((a,b)=>y(a.e)-y(b.e))){const t=Math.max(y(v.e)+3.5,prev+12,24);ly.set(v,t);prev=t}
+  let nxt=H-4;for(const v of [...g].reverse()){const t=Math.min(ly.get(v),nxt);ly.set(v,t);nxt=t-12}}
+ for(const v of levels){
+  const yy=y(v.e);ctx.strokeStyle=(v.n===selectedN&&v.l===selectedL)?"#ffd54a":"#7aa7ff";
+  ctx.lineWidth=(v.n===selectedN&&v.l===selectedL)?3:1.5;
+  ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke();
+  ctx.fillStyle=(v.n===selectedN&&v.l===selectedL)?"#ffd54a":"#ddd";
+  ctx.textAlign="right";ctx.fillText(v.label,lx(v),ly.get(v));ctx.textAlign="left";
+ }
+ const targetY=y(base);
+ const candidates=levels.filter(v=>v.e>base+1e-6).sort((a,b)=>a.e-b.e).slice(0,5);
+ candidates.forEach((v,i)=>{
+  const sx=W-55-i*15,sy=y(v.e),ey=targetY+2;
+  ctx.strokeStyle="#ff9d45";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(sx,sy+3);ctx.lineTo(sx,ey);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx-4,ey-6);ctx.lineTo(sx,ey);ctx.lineTo(sx+4,ey-6);ctx.stroke();
+ });
+ $("levelnote").textContent=`Energieniveaus von ${EL[N-1][1]} · ausgewählter Zustand: ${low}\nGelb: gewähltes Niveau · Blau: weitere modellierte Niveaus · Orange: mögliche Emissionen (Übergang von höher nach tiefer). Die Photonenergie entspricht der Energiedifferenz ΔE = h·c/λ.`;
+}
+
+/* NIST ASD: Absorptionslinien neutraler Atome aus dem Grundniveau, [Wellenlänge im Vakuum in nm, Oszillatorstärke f] */
+const NIST={2:[[50.706,0.00184],[50.772,0.00253],[50.864,0.00361],[51.0,0.00541],[51.21,0.00863],[51.562,0.015],[52.221,0.0299],[53.703,0.0735],[58.433,0.276]],3:[[233.465,8.91e-05],[233.465,0.000178],[234.087,0.00011],[234.087,0.00022],[234.912,0.000137],[234.912,0.000273],[235.965,0.000174],[235.965,0.000349],[237.427,0.000162],[237.427,0.000324],[239.512,0.000229],[239.512,0.000458],[242.616,0.000337],[242.616,0.000675],[247.581,0.000527],[247.581,0.00105],[256.308,0.000887],[256.308,0.00173],[274.201,0.00141],[274.201,0.00281],[323.359,0.00157],[323.359,0.00314],[670.961,0.498],[670.976,0.249]],4:[[135.65,0.000307],[136.408,0.000358],[136.409,4.69e-05],[137.548,0.000536],[139.38,0.000678],[142.611,0.000692],[149.176,0.00012],[166.148,0.00898],[234.932,1.37]],5:[[104.765,0.00115],[104.77,0.0023],[115.121,0.0194],[115.128,0.0388],[137.865,0.195],[137.887,0.391],[153.381,0.00847],[154.34,0.01],[154.642,0.0128],[155.87,0.00729],[156.629,0.0205],[157.33,0.0164],[160.037,0.0359],[160.046,0.0104],[166.261,0.00829],[166.685,0.0721],[181.784,0.0155],[182.589,0.17],[208.955,0.0473],[249.752,0.0786]],6:[[94.519,0.153],[110.792,0.00188],[110.904,0.00332],[111.044,0.00277],[111.227,0.00334],[111.462,0.00447],[111.787,0.00618],[112.244,0.0051],[112.252,0.00113],[112.807,0.00137],[112.817,0.00103],[112.92,0.00774],[112.932,0.00201],[113.838,0.00239],[113.979,0.0123],[114.001,0.00357],[115.581,0.00493],[115.791,0.0212],[115.832,0.00658],[118.883,0.0124],[119.222,0.00141],[119.303,0.041],[119.4,0.0124],[126.074,0.0393],[127.648,0.00366],[127.725,0.0925],[128.013,0.0262],[132.883,0.058],[156.031,0.0716],[165.693,0.143]],7:[[87.528,0.00195],[87.566,0.0039],[87.572,0.00585],[87.607,0.00152],[88.597,0.00328],[88.623,0.00657],[88.633,0.00986],[88.746,0.00267],[88.802,0.00179],[90.621,0.00615],[90.643,0.0123],[90.662,0.0184],[90.97,0.00545],[91.028,0.00363],[91.065,0.00182],[95.23,0.00228],[95.241,0.00197],[95.342,0.0129],[95.365,0.0247],[95.397,0.0332],[95.41,0.00399],[96.399,0.0124],[96.463,0.0079],[96.504,0.00385],[113.417,0.0146],[113.441,0.0287],[113.498,0.0417],[119.955,0.132],[120.022,0.087],[120.071,0.0432]],8:[[69.753,0.00209],[72.483,0.00507],[76.935,0.00471],[76.941,0.0141],[77.079,0.00138],[77.106,0.00223],[79.151,0.0155],[79.197,0.0465],[80.427,0.00408],[80.478,0.00107],[80.485,0.00608],[81.105,0.00243],[81.677,0.00147],[81.686,0.00825],[87.78,0.0198],[87.788,0.0592],[92.495,0.0013],[92.952,0.00192],[93.663,0.00306],[94.869,0.00531],[95.088,0.00158],[97.174,0.00207],[97.174,0.0116],[97.645,0.00331],[98.865,0.00846],[98.877,0.0464],[102.576,0.00301],[102.576,0.0169],[103.923,0.00916],[130.217,0.052]],9:[[80.697,0.0458],[95.187,0.0164],[95.483,0.0817]],10:[[58.721,0.0023],[58.918,0.00156],[58.991,0.0041],[59.001,0.00133],[59.183,0.00325],[59.592,0.00447],[59.871,0.00692],[59.889,0.00245],[60.004,0.00462],[60.273,0.00645],[61.563,0.00687],[61.867,0.0138],[61.91,0.00459],[62.682,0.0167],[62.974,0.0129],[73.59,0.143],[74.372,0.0109]],11:[[244.075,1e-05],[244.493,1.22e-05],[245.012,1.55e-05],[245.667,2.03e-05],[245.668,1.01e-05],[246.512,2.62e-05],[246.513,1.31e-05],[247.628,3.57e-05],[247.629,1.78e-05],[249.146,3.52e-05],[249.148,1.76e-05],[251.289,6.06e-05],[251.291,2.93e-05],[254.46,8.66e-05],[254.464,4.22e-05],[259.464,0.000164],[259.469,8.03e-05],[268.114,0.000397],[268.123,0.000195],[285.365,0.00131],[285.385,0.000648],[330.332,0.009],[330.393,0.00447],[589.158,0.641],[589.756,0.32]],12:[[168.341,0.0024],[170.706,0.0043],[174.779,0.0091],[182.794,0.024],[202.648,0.113],[285.296,1.8]],13:[[211.899,0.0139],[213.034,0.0207],[214.623,0.0285],[216.951,0.0418],[219.987,0.00127],[220.536,0.0637],[225.871,0.00288],[226.416,0.105],[236.778,0.128],[237.279,0.00486],[256.875,0.038],[265.327,0.015],[308.305,0.167],[394.512,0.116]],14:[[158.917,0.0504],[162.571,0.0851],[166.638,0.0219],[169.329,0.0871],[170.064,0.0398],[184.115,0.0229],[184.552,0.257],[197.76,0.0491],[220.867,0.0575],[243.951,0.00212],[251.507,0.21]],15:[[153.475,2.33e-05],[167.167,0.00817],[167.46,0.0168],[167.97,0.0247],[171.897,0.000115],[172.781,3.36e-05],[177.495,0.154],[178.283,0.102],[178.765,0.051]],16:[[120.885,0.00133],[124.19,0.00169],[124.711,3.76e-05],[124.714,0.000658],[124.716,0.00444],[126.286,0.00212],[127.077,0.00011],[127.078,0.00861],[127.079,0.00162],[129.565,0.0871],[129.617,0.0221],[130.343,0.00451],[131.654,0.0287],[131.662,0.00037],[131.662,0.00546],[138.155,9.31e-05],[138.844,0.00016],[140.151,0.0132],[142.503,0.162],[142.519,0.0289],[142.522,0.00192],[144.43,0.00081],[147.297,0.017],[147.399,0.0894],[147.438,0.0159],[147.457,0.00105],[180.731,0.0961],[190.029,3.84e-05]],17:[[118.875,0.00574],[118.877,0.0741],[133.573,0.0233],[134.724,0.114],[137.312,4.1e-05],[137.953,0.00314],[138.969,9.99e-05]],18:[[86.68,0.106],[86.975,0.0119],[87.606,0.0932],[87.995,0.0268],[104.822,0.263],[106.666,0.0676]],19:[[303.565,1.86e-05],[310.269,4.68e-05],[310.295,1.76e-05],[321.808,0.000156],[321.855,6.21e-05],[344.736,0.000588],[344.836,0.000259],[404.528,0.00564],[404.836,0.00263],[766.701,0.666],[770.108,0.332]],20:[[215.147,0.0127],[220.141,0.0334],[227.617,0.0701],[239.929,0.0432],[254.224,4.94e-05],[261.832,4.93e-05],[272.245,0.0009],[422.792,1.75],[657.459,5.05e-05]],21:[[211.352,0.00321],[211.732,0.0134],[226.299,0.00445],[226.729,0.0185],[228.154,0.0328],[231.2,0.00493],[231.64,0.0201],[232.89,0.00561],[233.539,0.00695],[233.752,0.00303],[242.94,0.00275],[242.993,0.025],[246.915,0.00223],[269.357,0.00876],[269.982,0.00393],[270.754,0.0341],[271.786,0.00396],[272.729,0.00202],[296.674,0.0148],[297.487,0.073],[301.625,0.16],[325.662,0.0509],[327.084,0.251],[390.86,0.57],[399.773,0.0593],[402.153,0.395],[405.569,0.055],[475.449,0.00549],[621.238,0.00914],[624.15,0.00496]],22:[[226.472,0.0248],[230.057,0.0548],[241.91,0.0105],[242.895,0.00954],[252.13,0.0217],[259.442,0.00975],[260.069,0.0679],[263.32,0.0281],[264.188,0.113],[266.276,0.0132],[293.439,0.0174],[294.285,0.13],[297.125,0.00979],[318.737,0.171],[334.283,0.152],[335.924,0.0129],[337.14,0.0777],[363.65,0.252],[365.563,0.0105],[371.845,0.0125],[373.087,0.103],[392.253,0.00572],[393.099,0.0197],[394.979,0.0786],[396.397,0.0155],[398.289,0.105],[398.361,0.0107],[465.777,0.0104],[501.558,0.0115],[517.518,0.017]],23:[[238.501,0.00209],[250.237,0.0172],[250.406,0.0103],[250.766,0.024],[254.669,0.0175],[264.305,0.00848],[264.849,0.0258],[283.889,0.000761],[284.961,0.0123],[289.542,0.0054],[289.966,0.000719],[290.455,0.00873],[293.55,0.00103],[294.405,0.0455],[304.443,0.0461],[305.177,0.031],[305.454,0.192],[318.493,0.575],[326.418,0.0206],[379.469,0.00256],[380.96,0.0311],[381.932,0.0733],[384.553,0.02],[385.646,0.0756],[430.838,0.00472],[433.124,0.0149],[457.846,0.0209],[480.112,0.000674],[483.377,0.00795],[485.285,0.0177]],24:[[209.559,0.00102],[209.607,0.000725],[209.65,0.000518],[236.545,0.00572],[236.664,0.00462],[236.754,0.00414],[335.293,0.000202],[338.014,0.000121],[357.971,0.366],[359.451,0.291],[360.636,0.226],[361.668,0.000129],[363.631,2.97e-05],[373.186,0.000239],[373.309,0.000334],[425.553,0.11],[427.6,0.0842],[429.092,0.0623]],25:[[279.564,0.578],[279.909,0.423],[280.191,0.29],[321.787,0.000254],[322.569,0.00059],[403.189,0.0552],[403.42,0.0403],[403.562,0.0257],[539.618,5.24e-05],[543.406,2.67e-05]],26:[[193.453,0.0109],[193.727,0.00963],[213.269,0.00518],[213.927,0.00149],[216.745,0.148],[225.149,0.000935],[226.021,0.0053],[227.673,0.00756],[229.888,0.0245],[244.845,0.00231],[246.339,0.0532],[247.39,0.00252],[248.402,0.543],[248.712,0.00222],[250.189,0.0493],[252.361,0.203],[261.949,0.000417],[271.983,0.122],[287.502,0.00141],[291.301,0.00258],[293.776,0.0181],[296.776,0.0439],[298.444,0.029],[302.152,0.104],[319.415,0.000678],[344.159,0.0236],[368.096,0.0028],[372.099,0.0411],[382.553,0.00483],[386.101,0.0217]],27:[[229.594,0.0139],[230.972,0.0448],[236.578,0.0109],[238.559,0.0164],[240.798,0.376],[242.567,0.282],[243.656,0.00135],[252.212,0.229],[292.967,0.000257],[298.803,0.00525],[299.046,0.0051],[301.447,0.00153],[304.488,0.0264],[305.501,2.46e-05],[308.351,0.00462],[312.232,0.00257],[313.763,0.000272],[341.361,0.0168],[341.65,4.55e-05],[346.678,0.0199],[347.496,0.00492],[352.785,0.0243],[391.104,0.000303]],28:[[196.892,0.00262],[199.431,0.00264],[202.724,0.0115],[205.273,0.00613],[205.457,0.000369],[212.63,0.00269],[225.55,0.00732],[226.213,0.00543],[229.069,0.128],[232.075,0.681],[234.626,0.141],[234.823,0.0182],[247.762,0.00186],[280.591,0.000808],[298.5,0.00686],[302.002,0.00681],[303.275,0.00234],[314.602,2.42e-05],[322.258,0.00194],[322.792,0.000359],[323.387,0.014],[337.053,0.0238],[339.202,0.0114],[341.055,0.000502],[343.826,0.0078],[350.36,0.000337],[356.277,0.000552],[362.576,0.000626],[375.011,4.43e-05]],29:[[202.498,0.00602],[202.499,0.0121],[216.577,0.0774],[217.963,0.13],[218.241,0.0707],[222.639,0.0327],[224.496,0.0028],[236.392,0.000117],[244.237,0.0018],[249.289,0.0052],[324.847,0.441],[327.49,0.221]],30:[[74.837,0.00151],[76.552,0.002],[79.2,0.00161],[79.407,0.00511],[80.992,0.00767],[110.832,0.0171],[213.925,1.47],[307.679,0.000162]],31:[[219.603,0.0014],[225.569,0.0024],[229.489,0.011],[237.199,0.0047],[245.081,0.0501],[266.065,0.0129],[287.508,0.29],[403.412,0.118]],32:[[204.237,0.206],[249.872,0.0365],[265.236,0.269]],33:[[189.044,0.214],[193.76,0.123],[197.263,0.0589]],35:[[117.889,0.000625],[131.738,0.00729],[131.769,0.39],[144.99,0.142],[148.846,0.0664],[154.066,0.0783],[157.638,0.00319]],36:[[92.274,0.0203],[92.371,0.0438],[92.871,0.0015],[94.544,0.113],[94.654,0.0609],[95.106,0.0105],[95.34,0.0433],[96.337,0.014],[100.106,0.154],[100.355,0.0824],[103.002,0.0053],[116.487,0.189],[123.584,0.205]],37:[[302.336,1.13e-05],[303.286,1.36e-05],[304.506,2.28e-05],[306.113,2.95e-05],[308.29,4.25e-05],[311.347,7.3e-05],[311.395,1.85e-05],[315.844,0.000101],[315.917,3.01e-05],[322.891,0.0002],[323.009,6.01e-05],[334.966,0.000461],[335.177,0.00015],[358.807,0.00153],[359.26,0.000559],[420.299,0.00938],[421.673,0.004],[780.241,0.696],[794.979,0.342]],38:[[219.467,0.000555],[219.69,0.000695],[219.959,0.000914],[220.287,0.00109],[220.692,0.0014],[221.201,0.00187],[221.851,0.00259],[222.7,0.0035],[223.835,0.00541],[225.396,0.00845],[227.592,0.0154],[230.797,0.0276],[235.504,0.0449],[242.883,0.0451],[257.024,0.0157],[293.269,0.00735],[460.862,1.92],[689.449,0.001]],39:[[274.331,0.000745],[294.926,0.0464],[297.545,0.0701],[299.782,0.017],[300.614,0.00637],[315.656,0.000605],[317.375,0.00153],[348.504,0.00183],[355.371,0.0432],[404.096,0.0411],[407.851,0.415],[408.486,0.0625],[414.4,0.409],[464.499,0.0873],[619.343,0.0265],[622.43,0.00505]],42:[[294.507,0.000741],[300.309,0.000628],[311.302,0.0119],[313.35,0.339],[315.908,0.0693],[317.126,0.207],[319.49,0.167],[320.976,0.0306],[345.738,0.00378],[346.782,0.00166],[379.933,0.192],[386.52,0.14],[390.406,0.101]],43:[[317.421,0.0866],[318.329,0.079],[318.403,0.0851],[423.937,0.0683],[426.345,0.109],[429.824,0.155]],44:[[349.994,0.187],[372.908,0.171],[380.043,0.0944]],45:[[312.461,0.00539],[339.779,0.113],[343.587,0.28],[350.352,0.0791],[369.341,0.149]],46:[[244.865,0.0299],[247.716,0.0326],[276.391,0.0581]],47:[[206.182,0.00395],[207.05,0.000964],[328.163,0.452],[338.386,0.223]],48:[[228.873,1.25],[326.199,0.00194]],49:[[224.236,0.000859],[227.888,0.00141],[230.755,0.000225],[234.088,0.0025],[239.026,0.00512],[246.081,0.005],[256.092,0.0387],[275.468,0.0148],[277.618,0.000601],[285.897,0.0008],[304.023,0.308],[410.291,0.125]],50:[[207.374,0.00696],[224.675,0.363],[254.731,0.0613],[286.416,0.199]],51:[[206.9,0.174],[217.65,0.124],[231.217,0.0677]],52:[[169.99,0.247],[214.35,0.129],[225.973,0.0098]],53:[[130.034,0.228],[142.137,0.0291],[142.55,0.053],[145.74,0.00876],[145.799,0.0994],[145.88,0.0593],[148.592,0.000563],[150.705,0.00603],[158.261,0.0464],[161.761,0.0424],[164.214,0.00748],[178.276,0.142],[183.039,0.00387]],54:[[104.117,0.0385],[104.383,0.0289],[104.714,0.0626],[105.011,0.00422],[105.5,0.0288],[105.613,0.0968],[106.126,0.00881],[106.817,0.191],[107.041,0.00618],[107.859,0.00398],[108.544,0.0227],[109.972,0.0222],[111.071,0.0832],[112.931,0.00252],[117.041,0.0856],[119.204,0.379],[125.021,0.0105],[129.559,0.191],[146.961,0.265]],55:[[324.687,1.09e-05],[325.763,1.35e-05],[327.143,2.09e-05],[328.956,2.89e-05],[331.409,4.78e-05],[334.847,7.19e-05],[339.895,0.000125],[347.782,0.000228],[348.107,1.14e-05],[361.25,0.00056],[361.834,4.32e-05],[387.725,0.00176],[388.971,0.000204],[455.656,0.0114],[459.446,0.00251],[852.347,0.714],[894.593,0.344]],56:[[240.996,0.000225],[241.481,0.000393],[242.085,0.000606],[242.815,0.00149],[243.326,0.00192],[243.955,0.000375],[244.536,0.00121],[245.307,0.000219],[247.349,0.00127],[250.112,0.00422],[254.376,0.0119],[259.741,0.0364],[264.723,0.00347],[270.343,0.00822],[274.005,0.00307],[278.61,0.00978],[307.248,0.178],[350.211,0.193],[389.043,0.00749],[413.359,0.0112],[553.702,1.64],[791.351,0.00839]],57:[[357.545,0.182],[361.41,0.0461],[365.056,0.0563],[367.306,0.0255],[370.06,0.00705],[385.352,0.00668],[389.97,0.0217],[390.367,0.0142],[392.866,0.108],[400.252,0.00407],[403.835,0.0944],[415.868,0.0152],[418.849,0.217],[421.855,0.0051],[445.646,0.00462],[449.506,0.00494],[476.822,0.0603],[495.115,0.165],[497.934,0.0112],[499.526,0.0232],[516.012,0.0659],[550.287,0.232],[550.753,0.0137],[557.192,0.00335],[593.232,0.0409],[658.032,0.0623],[665.263,0.0217]],58:[[450.768,0.0216],[463.362,0.0543],[482.39,0.0567]],60:[[463.551,0.21],[468.481,0.247],[472.035,0.11],[492.59,0.4],[495.616,0.131]],62:[[436.413,0.42]],63:[[237.356,0.0139],[237.603,0.0195],[238.037,0.0244],[271.079,0.022],[272.477,0.0152],[273.218,0.00403],[273.341,0.00353],[273.607,0.00758],[274.41,0.0101],[274.643,0.00483],[274.865,0.0068],[287.97,0.00497],[289.336,0.0146],[289.387,0.0108],[290.984,0.0129],[305.987,0.00562],[310.707,0.0118],[311.233,0.0599],[321.15,0.0184],[321.374,0.0528],[321.468,0.0196],[324.848,0.00348],[332.321,0.00431],[333.528,0.0515],[459.532,0.637],[462.852,0.501],[466.318,0.372],[576.68,0.00568],[601.982,0.00652],[686.645,0.00512]],64:[[368.518,0.259],[432.832,0.0876],[443.187,0.124]],66:[[286.354,0.00857],[296.547,0.00857],[401.496,0.00625],[404.711,0.416],[413.152,0.0045],[418.8,0.331],[419.603,0.232],[421.29,0.619],[456.637,0.00206],[457.906,0.00689],[459.065,0.0382],[461.355,0.0231],[488.153,0.00164],[507.908,0.00159],[530.306,0.00316],[554.881,0.00138],[564.107,0.00261],[565.358,0.00189],[597.614,0.00225],[599.022,0.00266],[626.082,0.00585],[658.119,0.00441]],67:[[404.195,0.0799],[405.502,0.399],[410.495,0.441],[416.42,0.204],[417.437,0.059],[425.558,0.0351],[435.195,0.0221],[494.039,0.00833],[598.45,0.00562]],68:[[386.395,0.26],[389.379,0.14],[393.813,0.0679],[397.416,0.096],[397.47,0.1],[400.91,0.481],[408.879,0.0759],[415.228,0.21],[460.789,0.024],[582.842,0.00611],[622.274,0.00488]],69:[[252.778,0.0141],[259.727,0.0177],[260.187,0.0113],[262.325,0.00671],[285.5,0.0222],[291.569,0.012],[293.382,0.0109],[297.409,0.0288],[304.776,0.0224],[308.202,0.0249],[317.357,0.024],[323.467,0.00841],[341.103,0.0214],[341.757,0.00928],[356.489,0.0129],[356.837,0.00907],[371.898,0.373],[374.513,0.208],[375.288,0.0459],[388.423,0.18],[388.845,0.0843],[409.534,0.185],[410.7,0.202],[418.88,0.168],[420.491,0.0805],[436.115,0.0257],[438.766,0.0107],[473.466,0.00672],[530.859,0.0115],[567.741,0.00785]],70:[[246.524,0.273],[267.275,0.0459],[346.536,0.369],[398.911,1.37],[555.802,0.016]],71:[[272.975,0.0389],[290.39,0.00999],[299.015,0.0858],[308.103,0.0154],[311.934,0.148],[317.228,0.0996],[327.991,0.161],[331.306,0.457],[337.746,0.287],[339.777,0.0891],[356.887,0.198],[396.958,0.00783],[411.386,0.00109],[450.011,0.000583],[451.982,0.0692],[465.932,0.0154],[471.801,0.000377],[481.638,0.00157],[540.407,0.00788],[573.813,0.00854]],72:[[316.347,0.0306],[319.055,0.00515],[333.368,0.0427],[336.102,0.00484],[340.119,0.00624],[347.34,0.0285],[349.849,0.046],[353.764,0.018],[356.532,0.00377],[361.607,0.00263],[363.19,0.00676],[368.329,0.0521],[377.872,0.0257],[380.144,0.00868],[390.103,0.00958],[422.927,0.00173],[445.423,0.000387],[460.009,0.00305],[555.214,0.00287]],73:[[277.67,0.0624],[312.877,0.00125],[316.918,0.000904],[326.108,0.000925],[340.791,0.0178],[346.476,0.00707],[348.562,0.00155],[355.443,0.000938],[373.207,0.00166],[379.31,0.00194],[391.963,0.00282],[457.56,0.00386],[481.41,0.00417],[540.403,0.00296]],74:[[227.829,0.145],[231.389,0.12],[245.274,0.211],[255.211,0.521],[276.316,0.0632],[288.024,0.0918],[291.185,0.0275],[319.249,0.0147],[354.624,0.0181],[359.991,0.000565],[384.858,0.00553],[466.116,0.00977],[498.398,0.00466]],77:[[245.635,0.00796],[247.587,0.0187],[248.193,0.00961],[250.374,0.0429],[262.067,0.00494],[264.049,0.049],[266.558,0.0262],[282.401,0.00478],[285.056,0.0275],[292.565,0.0262],[295.208,0.0024],[351.465,0.00689],[380.12,0.0036]],78:[[173.894,0.00181],[184.575,0.138],[194.003,0.158],[205.005,0.147],[206.817,0.0346],[212.931,0.0771],[214.489,0.071],[215.425,0.00601],[216.589,0.0158],[223.562,0.00599],[225.0,0.00694],[225.06,0.00274],[227.554,0.00245],[234.411,0.000684],[245.171,0.00147],[246.815,0.0142],[264.767,0.0232],[266.024,0.135],[267.794,0.00891],[283.113,0.0285],[293.065,0.0281],[306.56,0.0663],[331.6,0.000392]],79:[[164.667,0.00813],[166.575,9.98e-05],[212.732,0.00516],[242.868,0.35],[267.673,0.176]],80:[[184.95,1.15],[253.728,0.0243]],81:[[238.031,0.0748],[258.092,0.018],[276.871,0.29],[377.679,0.134]],82:[[202.267,0.0109],[205.394,0.0194],[217.068,0.312],[283.389,0.177]],83:[[195.471,0.0504],[196.005,0.00887],[202.18,0.00355],[206.229,0.092],[211.089,0.0302],[217.79,0.000924],[222.891,0.0655],[223.13,0.262],[227.726,0.0183],[306.859,0.118]],87:[[308.718,2.29e-05],[308.774,1.14e-05],[309.341,2.87e-05],[309.41,1.41e-05],[310.111,3.55e-05],[310.196,1.77e-05],[311.079,4.56e-05],[311.187,2.28e-05],[312.319,6.14e-05],[312.459,3.09e-05],[313.946,8.3e-05],[314.132,4.16e-05],[316.141,0.00012],[316.396,5.87e-05],[319.209,0.000178],[319.573,8.9e-05],[323.696,0.000288],[324.244,0.000144],[330.67,0.000511],[331.553,0.000257],[342.488,0.00107],[344.066,0.000536],[365.414,0.00301],[368.756,0.00148],[422.685,0.0151],[432.658,0.00741],[718.185,0.739],[817.166,0.322]],88:[[482.728,1.86],[714.319,0.0544]],89:[[296.968,0.0119],[303.781,0.0083],[307.733,0.0106],[314.462,0.0956],[328.984,0.0325],[370.235,0.0216],[383.641,0.105],[388.666,0.305],[418.115,0.325],[418.43,0.39],[438.575,0.0822],[471.79,0.159],[522.976,0.0166],[525.971,0.106],[557.081,0.0216],[563.817,0.0191],[581.405,0.00507],[669.312,0.0383],[729.24,0.019],[814.558,0.00279]]};
+function useNist(N){const q=QD[N];if(N==1||!NIST[N])return false;if(!q)return true;const[sn,sL]=sel.split(",").map(Number);
+ return !(sn>=q.n0&&sn<=8&&sn>=LMIN(N,sL)&&!(sn==q.n0&&sL==0))}
+function specRange(ls){const w=ls.map(l=>l.w),lo=Math.min(...w),hi=Math.max(...w);
+ return hi<=200?[Math.max(5,Math.floor(lo*.8)),Math.ceil(hi*1.15)]:[lo<90?Math.max(5,Math.floor(lo*.8)):90,1100]}
+function niceTicks(A,B){const st=[1,2,5,10,20,50,100,200,500].find(v=>(B-A)/v<=6),t=[];for(let v=Math.ceil(A/st)*st;v<=B;v+=st)t.push(v);return t}
+function spectrum(N){if(!$("sp").clientWidth)return;const cv=$("sp"),ctx=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#111";ctx.fillRect(0,0,W,H);
+  if(!N){$("spnote").textContent="Absorptionsspektrum: Baue zuerst ein Atom, zum Beispiel H, Li oder Na.";return}
+  const nist=useNist(N);
+  if(!nist&&!QD[N]){$("spnote").textContent=`Absorptionsspektrum: Für ${EL[N-1][1]} liegen keine verlässlichen Linien vor. Die NIST-Daten enthalten für dieses Element keine Grundzustandsübergänge mit bekannter Stärke, und das einfache Modell reicht für Atome mit mehreren Valenzelektronen nicht aus.`;return}
+  let ls,low,A=90,B=1100,fmax=1;
+  if(nist){ls=NIST[N].map(([w,f])=>({w,f}));[A,B]=specRange(ls);fmax=Math.max(...ls.map(l=>l.f))}else({ls,low}=lines(N,sel));
+  const x=w=>(w-A)/(B-A)*W,bar=H-18;
+  for(let px=Math.max(0,Math.floor(x(380)));px<=Math.min(W,Math.ceil(x(750)));px++){const[r,g,b]=wl2rgb(A+px/W*(B-A));ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(px,0,1,bar)}
+  ls.sort((a,b)=>b.w-a.w);let out=0;
+  for(const l of ls){if(l.w<A||l.w>B){out++;continue}const wd=nist?.8+2.2*Math.sqrt(l.f/fmax):1.5;ctx.fillStyle=l.w>=380&&l.w<=750?"#000":"#fff";ctx.fillRect(x(l.w)-wd/2,0,wd,bar)}
+  ctx.fillStyle="#bbb";ctx.font="10px system-ui";for(const w of(A==90&&B==1100?[100,200,400,600,800,1000]:niceTicks(A,B)))ctx.fillText(w+" nm",Math.min(x(w)-10,W-38),H-5);
+  if(nist){const top=[...ls].sort((a,b)=>b.f-a.f).slice(0,6);
+   $("spnote").textContent=`Absorptionsspektrum von ${EL[N-1][1]} (neutrales Atom, aus dem Grundniveau)\nStärkste Linien: `+top.map(l=>`${l.w.toFixed(l.w<1000?2:0)} nm (f = ${l.f<.01?l.f.toExponential(1):l.f.toFixed(2)})`).join(" · ")+
+    `\nQuelle: NIST Atomic Spectra Database, Vakuumwellenlängen. Gezeigt werden Linien mit bekannter Übergangswahrscheinlichkeit; f ist die Oszillatorstärke, dickere Striche sind stärkere Linien.`+(out?` ${out} Linien liegen außerhalb des gezeigten Bereichs.`:"")}
+  else $("spnote").textContent=`Absorptionsspektrum von ${EL[N-1][1]}, Übergänge aus ${low} (schwarz/weiß = Linien)\n`+
+   ls.slice(0,6).map(l=>`${l.t}: ${l.w.toFixed(l.w<1000?1:0)} nm`).join(" · ")+(ls.length>6?" …":"")+"\n"+
+   (N==1?"Rydberg-Formel, exakt (ohne Feinstruktur).":"Quantendefekt-Näherung für angeregte Ausgangszustände, die ersten Linien weichen um etwa 4 bis 7 % ab.")+
+   (out?` ${out} Linien liegen außerhalb des gezeigten Bereichs.`:"")+"\nDas Spektrum gehört zum neutralen Atom und hängt vom ausgewählten Orbital ab, nicht von deiner gesetzten Konfiguration."}
+addEventListener("resize",()=>{energyLevels(total());spectrum(total())});
 function update(){const c=counts(),N=total();
+ document.querySelectorAll(".el").forEach(b=>b.classList.toggle("on",+b.dataset.z==N));
  for(const b of document.querySelectorAll(".box")){const s=occ[b.dataset.k]||"";b.textContent=(s.includes("u")?"↑":"")+(s.includes("d")?"↓":"");b.classList.toggle("sel",b.dataset.k==sel);b.classList.toggle("full",!!s)}
- const[n,l,m]=sel.split(",").map(Number);let t=`Ausgewählt: ${n}${L[l]} (m = ${m}) · Ansicht: ${["Punktwolke","Belegte Orbitale"][view]}\n\n`;
- if(!N)t+="Noch keine Elektronen. Ziehe ↑ oder ↓ in ein Kästchen.";else{
+ const[n,l,m]=sel.split(",").map(Number);
+ const card=(label,value,detail="",wide=false)=>`<div class="info-card${wide?" wide":""}"><div class="info-label">${label}</div><div class="info-value">${value}</div>${detail?`<div class="info-detail">${detail}</div>`:""}</div>`;
+ if(!N){
+  $("info").innerHTML=`<div class="info-grid">${card("Status","Noch kein Atom gebaut","Wähle oben ein Element oder ziehe Elektronen in die Orbitale.",true)}${card("Orbital ausgewählt",`${n}${L[l]} · m = ${m}`)}${card("Ansicht",["Punktwolke","Belegte Orbitale"][view])}</div>`;
+ }else{
   const g=ground(N),str=o=>SUBS.filter(([a,b])=>o[a+L[b]]).map(([a,b])=>a+L[b]+String(o[a+L[b]]).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d])).join(" ");
   const hund=SUBS.filter(([a,b])=>{const s=[];for(let i=-b;i<=b;i++)s.push(occ[[a,b,i].join()]||"");const one=s.filter(x=>x.length==1);return c[a+L[b]]&&((s.includes("")&&s.some(x=>x.length==2))||new Set(one).size>1)}).map(([a,b])=>a+L[b]);
-  const same=str(c)==str(g),per=[2,10,18,36,54,86,118].findIndex(x=>N<=x)+1;
-  const unp=Object.values(occ).filter(s=>s.length==1).length;
-  t+=`${EL[N-1][1]} (${EL[N-1][0]}), Ordnungszahl ${N}\nKonfiguration: ${str(c)}\n`+
-  (same&&!hund.length?"Grundzustand ✓":same?"Angeregt: Hund’sche Regel verletzt in "+hund.join(", "):"Angeregter Zustand. Grundzustand wäre: "+str(g))+
-  `\nPeriode ${per} · Ungepaarte Elektronen: ${unp} → ${unp?"paramagnetisch":"diamagnetisch"}`}
- $("info").textContent=t;$("msg").textContent=msg;draw3d()}
+  const same=str(c)==str(g),unp=Object.values(occ).filter(s=>s.length==1).length;
+  const nmax=Math.max(...Object.keys(c).map(k=>+k[0])),outer=Object.keys(c).filter(k=>+k[0]==nmax).reduce((a,k)=>a+c[k],0);
+  const state=same&&!hund.length?"Grundzustand":same?"Hund-Regel verletzt":"Angeregter Zustand";
+  const detail=same&&!hund.length?"Elektronenkonfiguration entspricht dem Grundzustand.":same?"Hund’sche Regel ist in "+hund.join(", ")+" verletzt.":"Grundzustand wäre: "+str(g);
+  $("info").innerHTML=`<div class="info-grid">
+   ${card("Element",`${EL[N-1][1]} (${EL[N-1][0]})`,`Ordnungszahl ${N}`)}
+   ${card("Atomzustand",state,detail)}
+   ${card("Elektronenkonfiguration",str(c),"Besetzte Unterschalen",true)}
+   ${card("Periodensystem",`Periode ${periodOf(N)}`,groupBlock(N))}
+   ${card("Außenelektronen",outer,`Äußerste Schale: n = ${nmax}`)}
+   ${card("Magnetisches Verhalten",unp?"Paramagnetisch":"Diamagnetisch",`${unp} ungepaarte Elektronen`)}
+   ${card("Orbital ausgewählt",`${n}${L[l]} · m = ${m}`,`Ansicht: ${["Punktwolke","Belegte Orbitale"][view]}`)}
+  </div>`;
+ }
+ $("msg").textContent=msg;energyLevels(N);spectrum(N);if($("c").clientWidth)draw3d()}
 
 for(let n=1;n<=7;n++){const row=document.createElement("div");row.className="row";row.innerHTML=`<span class="lab">n=${n}</span>`;
  for(let l=0;l<Math.min(n,4);l++){const s=document.createElement("div");s.className="sub";s.style.setProperty("--c",COL[l]);s.innerHTML=`<small>${n}${L[l]}</small>`;
   for(let m=-l;m<=l;m++){const b=document.createElement("div");b.className="box";b.dataset.k=[n,l,m].join();s.appendChild(b)}row.appendChild(s)}
  $("boxes").appendChild(row)}
+function ptPos(Z){if(Z==1)return[1,1];if(Z==2)return[18,1];if(Z<=4)return[Z-2,2];if(Z<=10)return[Z+8,2];if(Z<=12)return[Z-10,3];if(Z<=18)return[Z,3];
+ if(Z<=36)return[Z-18,4];if(Z<=54)return[Z-36,5];if(Z<=56)return[Z-54,6];if(Z<=71)return[Z-54,9];if(Z<=86)return[Z-68,6];if(Z<=88)return[Z-86,7];if(Z<=103)return[Z-86,10];return[Z-100,7]}
+function pickOuter(Z){const g=ground(Z);let last;for(const[n,l]of ORDER)if(g[n+L[l]])last=[n,l];if(last)sel=[last[0],last[1],-last[1]].join()}
+for(let Z=1;Z<=118;Z++){const[c,r]=ptPos(Z),b=document.createElement("button"),k=r>8?3:c<3?0:c>12?1:2;
+ b.className="el";b.dataset.z=Z;b.style.gridColumn=c;b.style.gridRow=r;b.style.setProperty("--c",COL[k]);
+ b.innerHTML=`${EL[Z-1][0]}<small>${Z}</small>`;b.title=EL[Z-1][1];
+ b.onclick=()=>{load(Z);pickOuter(Z);update()};$("pt").appendChild(b)}
 [["+ Elektron ↑",()=>place(sel,"u")],["+ Elektron ↓",()=>place(sel,"d")],["− Elektron",()=>{const s=occ[sel];s?(take(sel,s.includes("d")?"d":"u"),msg=""):msg="In diesem Orbital sitzt kein Elektron."}],
-["Grundzustand",()=>load(total())],["Nächstes Element",()=>load(total()+1)],["Zurücksetzen",()=>{occ={};msg=""}],["Ansicht wechseln",()=>{view=(view+1)%2}],["Drehen an/aus",()=>{spin=!spin}]]
+["Zum Grundzustand",()=>load(total())],["Vorheriges Element",()=>{const N=total();if(N>1)load(N-1);else msg=N?"Wasserstoff ist das erste Element.":"Es sind noch keine Elektronen gesetzt."}],["Nächstes Element",()=>load(total()+1)],["Zurücksetzen",()=>{occ={};msg=""}],["Ansicht wechseln",()=>{view=(view+1)%2}],["Drehen an/aus",()=>{spin=!spin}]]
 .forEach(([t,f])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{f();update()};$("btns").appendChild(b)});
 
 let drag=null;
@@ -152,7 +313,16 @@ const zoom=f=>cam.position.z=Math.min(12,Math.max(1.2,cam.position.z*f));
 cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const before=pts.size==2?gap():0,dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pts.size==2)zoom(before/(gap()||1));else{world.rotation.y+=dx*.01;world.rotation.x+=dy*.01}};
 cv.addEventListener("wheel",e=>{e.preventDefault();zoom(1+Math.sign(e.deltaY)*.1)},{passive:false});
-function frame(){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=Math.floor(w*renderer.getPixelRatio())||cv.height!=Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function frame(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h){requestAnimationFrame(frame);return}if(cv.width!=Math.floor(w*renderer.getPixelRatio())||cv.height!=Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  if(spin&&!pts.size&&!drag)world.rotation.y+=.004;renderer.render(scene,cam);requestAnimationFrame(frame)}
+const VIEWS=[["sec-pt","Periodensystem"],["sec-3d","3D-Modell"],["sec-info","Atomzustand"],["sec-levels","Energieniveaus"],["sec-sp","Spektrum"],["sec-ctl","Konfiguration"]];
+let viewState={};try{viewState=JSON.parse(localStorage.getItem("atomViews")||"{}")}catch(e){}
+function applyViews(){for(const[id]of VIEWS)$(id).hidden=viewState[id]===false;
+ document.querySelector(".model-panel").hidden=viewState["sec-3d"]===false;
+ document.querySelector(".details-panel").hidden=!["sec-info","sec-levels","sec-sp"].some(id=>viewState[id]!==false);
+ try{localStorage.setItem("atomViews",JSON.stringify(viewState))}catch(e){}}
+for(const[id,label]of VIEWS){const l=document.createElement("label"),i=document.createElement("input"),t=document.createElement("span");l.className="tg";i.type="checkbox";i.checked=viewState[id]!==false;
+ i.onchange=()=>{viewState[id]=i.checked;applyViews();update()};t.textContent=label;l.append(i,t);$("tg").appendChild(l)}
+applyViews();
 update();frame();
 </script></body></html>
