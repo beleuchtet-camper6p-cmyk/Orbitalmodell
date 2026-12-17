@@ -281,13 +281,13 @@ function spectrum(N){if(!$("sp").clientWidth)return;const cv=$("sp"),ctx=cv.getC
   const[A,B]=specRange(ls),x=w=>(w-A)/(B-A)*W,bar=H-18,vis=l=>l.w>=380&&l.w<=750;
   const shown=ls.filter(l=>l.w>=A&&l.w<=B),max=Math.max(...(shown.some(vis)?shown.filter(vis):shown).map(l=>l.i))||1;
   for(const l of [...shown].sort((p,q)=>p.i-q.i)){const rel=Math.min(1,l.i/max);
-    ctx.globalAlpha=.25+.75*Math.pow(rel,.3);ctx.fillStyle=vis(l)?`rgb(${wl2rgb(l.w).join(",")})`:"#999";ctx.fillRect(x(l.w)-1,0,1+1.5*Math.sqrt(rel),bar)}
+    const h=Math.max(3,bar*Math.sqrt(rel));ctx.globalAlpha=.55+.45*rel;ctx.fillStyle=vis(l)?`rgb(${wl2rgb(l.w).join(",")})`:"#999";ctx.fillRect(x(l.w)-1,bar-h,1+1.5*Math.sqrt(rel),h)}
   ctx.globalAlpha=1;
   for(let px=Math.max(0,Math.floor(x(380)));px<=Math.min(W,Math.ceil(x(750)));px++){ctx.fillStyle=`rgb(${wl2rgb(A+px/W*(B-A)).join(",")})`;ctx.fillRect(px,bar,1,3)}
   ctx.fillStyle="#bbb";ctx.font="10px system-ui";for(const w of niceTicks(A,B))ctx.fillText(w+" nm",Math.min(x(w)-10,W-38),H-4);
   const top=[...(shown.some(vis)?shown.filter(vis):shown)].sort((p,q)=>q.i-p.i).slice(0,6),out=ls.length-shown.length;
   $("spnote").textContent=`Emissionsspektrum von ${EL[N-1][1]} (neutrales Atom)\n${shown.some(vis)?"Stärkste sichtbare Linien":"Stärkste Linien (nicht sichtbar)"}: `+top.map(l=>l.w.toFixed(1)+" nm").join(" · ")+
-    `\nFarbige Linien sind sichtbar, graue liegen im UV oder IR. ${src}`+(out?` ${out} Linien liegen außerhalb des gezeigten Bereichs.`:"");}
+    `\nDie Höhe der Striche zeigt die relative Intensität (Wurzelskala, damit auch schwache Linien sichtbar bleiben). Farbige Linien sind sichtbar, graue liegen im UV oder IR. ${src}`+(out?` ${out} Linien liegen außerhalb des gezeigten Bereichs.`:"");}
 addEventListener("resize",()=>{energyLevels(total());spectrum(total())});
 function update(){queueMicrotask(()=>emission());const c=counts(),N=total();
  document.querySelectorAll(".el").forEach(b=>b.classList.toggle("on",+b.dataset.z==N));
