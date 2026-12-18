@@ -76,7 +76,65 @@ body{max-width:1500px;margin:0 auto;padding:18px;gap:14px;align-items:start}
 .pvbtn:has(input:checked){background:var(--accent);color:#fff}
 .pvbtn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 #boxes{overflow-x:auto}#boxes .row{width:max-content;min-width:100%}#boxes .sub{flex:none}#boxes .box{flex:none;min-width:18px}#boxes .lab{flex-shrink:0}.row[hidden],.sub[hidden]{display:none}
+
+/* Menü links */
+body{padding-top:64px}
+#menubtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;z-index:70;width:48px;height:48px;border:0;border-radius:10px;background:rgba(0,0,0,.35);display:grid;align-content:center;justify-items:center;gap:6px;cursor:pointer;padding:0}
+#menubtn i{display:block;width:28px;height:4px;border-radius:1px;background:#5b9bd5}
+#scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45)}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:65;width:min(270px,82vw);box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 70px) 16px 20px;overflow-y:auto;background:#000 radial-gradient(#555 1px,transparent 1.4px) 0 0/20px 20px;color:#fff;display:flex;flex-direction:column;gap:12px;transform:translateX(-102%);transition:transform .22s}
+#drawer.open{transform:none}
+#drawer .pill{border:0;border-radius:22px;background:#fff;color:#000;font:700 17px system-ui,sans-serif;min-height:52px;cursor:pointer}
+#drawer .pill[aria-expanded="true"]{outline:3px solid #5b9bd5}
+#drawer .sub{display:grid;gap:6px;margin:-2px 0 4px 10px}
+#drawer .sub[hidden]{display:none}
+#drawer .sub button{text-align:left;border:1px solid #555;border-radius:12px;background:rgba(20,20,24,.9);color:#fff;font:15px system-ui,sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
+#drawer .sub button.on{border-color:#5b9bd5;color:#9cc7ee}
+.exp-panel{display:none!important}
+body.page-fluoreszenz #page-fluoreszenz,body.page-phosphoreszenz #page-phosphoreszenz{display:block!important}
+body.page-fluoreszenz>.panel:not(.exp-panel),body.page-phosphoreszenz>.panel:not(.exp-panel){display:none!important}
+#page-fluoreszenz{padding:0;background:#05070d;color:#e8ecf5;border-radius:16px;overflow:hidden}
+#page-fluoreszenz .section-head{padding:14px 16px 0}#page-fluoreszenz h2{color:#fff}#page-fluoreszenz p{color:#aab3c5}
+#fl-cv{display:block;width:100%;background:radial-gradient(ellipse at 50% 50%,#101a33 0%,#05070d 70%)}
+#fl-msg{padding:10px 16px;min-height:3.6em;font-size:14px;line-height:1.45;color:#dfe6f5;white-space:pre-line}
+.fl-ctl{display:grid;gap:12px;padding:6px 16px 18px}
+.fl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fl-ctl select,.fl-ctl button{font:15px system-ui,sans-serif;border-radius:12px;border:1px solid #3a4560;background:#111a2e;color:#fff;min-height:44px;padding:0 14px;cursor:pointer}
+.fl-ctl select{flex:1;min-width:140px}
+#fl-fire{background:#5b9bd5;border-color:#5b9bd5;color:#04101e;font-weight:700;min-width:150px}
+#fl-fire:disabled{opacity:.5;cursor:default}
+.fl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.fl-top b{font-size:22px;color:#fff}.fl-top span{color:#aab3c5;font-size:13px}
+.fl-track{position:relative;padding:4px 0 22px}
+#fl-sl{width:100%;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
+#fl-sl::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--fl-grad,#444)}
+#fl-sl::-moz-range-track{height:12px;border-radius:6px;background:var(--fl-grad,#444)}
+#fl-sl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #5b9bd5}
+#fl-sl::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5b9bd5}
+#fl-ticks{position:absolute;left:13px;right:13px;top:30px;height:14px;pointer-events:none}
+#fl-ticks i{position:absolute;top:0;width:2px;height:10px;margin-left:-1px;background:#9fb4d8;opacity:.8;border-radius:1px}
+.fl-chip{min-height:38px!important;padding:0 12px!important;font-size:14px!important}
+.fl-chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.exp-panel p{line-height:1.5;max-width:60ch}
 </style></head><body>
+<button id="menubtn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
+<div id="scrim" hidden></div>
+<nav id="drawer" aria-label="Hauptmenü">
+<button type="button" class="pill" data-grp="exp" aria-expanded="false">Experimente</button>
+<div class="sub" id="sub-exp" hidden><button type="button" data-page="fluoreszenz">Fluoreszenz</button><button type="button" data-page="phosphoreszenz">Phosphoreszenz</button></div>
+<button type="button" class="pill" data-grp="dat" aria-expanded="false">Daten</button>
+<div class="sub" id="sub-dat" hidden></div>
+</nav>
+<section class="panel exp-panel" id="page-fluoreszenz"><div class="section-head"><div><h2>Fluoreszenz</h2><p>Ein einzelnes Atom wird mit Licht beschossen. Passt die Photonenenergie genau zu einem Übergang (Resonanz), springt ein Elektron nach oben und sendet danach selbst Licht aus.</p></div></div>
+<canvas id="fl-cv" aria-label="Atom mit einfallendem Photon"></canvas>
+<div id="fl-msg" aria-live="polite">Wähle ein Atom und eine Wellenlänge, dann schieße ein Photon ab.</div>
+<div class="fl-ctl">
+<div class="fl-row"><select id="fl-el" aria-label="Atom"></select><button type="button" id="fl-fire">Photon abfeuern</button></div>
+<div><div class="fl-top"><b id="fl-wl">589,0 nm</b><span id="fl-ev"></span></div>
+<div class="fl-track"><input type="range" id="fl-sl" min="30" max="1000" step="0.1" value="589" aria-label="Wellenlänge des Photons"><div id="fl-ticks"></div></div></div>
+<div class="fl-row"><button type="button" id="fl-prev" aria-label="Vorherige Resonanz">◀</button><button type="button" id="fl-next" aria-label="Nächste Resonanz">▶</button><span id="fl-hint" style="color:#aab3c5;font-size:13px">Striche unter dem Regler: Resonanzen</span></div>
+<div class="fl-row" id="fl-chips"></div>
+</div></section>
+<section class="panel exp-panel" id="page-phosphoreszenz"><div class="section-head"><div><h2>Phosphoreszenz</h2><p>Das Leuchten dauert an, weil das Atom in einem metastabilen Zustand festhängt.</p></div></div><p>Dieses Experiment wird noch gebaut. Geplant: metastabile Niveaus markieren, Lebensdauern anzeigen und das Spektrum über einen Zeitregler nachleuchten lassen.</p></section>
 <section class="panel view-panel" aria-label="Anzeige"><div class="view-toggles" id="tg"><b>Anzeigen:</b></div></section>
 <section class="panel periodic-panel" id="sec-pt"><div class="section-head"><div><h2>Periodensystem</h2><p>Element auswählen, um das Atom aufzubauen.</p></div><span class="step-tag">01 · Element</span></div><div id="pt" role="group" aria-label="Periodensystem: Element antippen, um es nachzubauen"></div></section>
 <section class="panel model-panel"><div class="section-head"><div><h2>3D-Atommodell</h2><p>Elektronenverteilung und räumliche Orbitale.</p></div><span class="step-tag">02 · Modell</span></div><div id="sec-3d"><canvas id="c" aria-label="Drehbares 3D-Orbitalmodell"></canvas>
@@ -526,5 +584,154 @@ function applyViews(){for(const[id]of VIEWS)$(id).hidden=viewState[id]===false;
 for(const[id,label]of VIEWS){const l=document.createElement("label"),i=document.createElement("input"),t=document.createElement("span");l.className="tg";i.type="checkbox";i.checked=viewState[id]!==false;
  i.onchange=()=>{viewState[id]=i.checked;applyViews();update()};t.textContent=label;l.append(i,t);$("tg").appendChild(l)}
 applyViews();
+
+/* Menü links: Experimente / Daten */
+(function(){const dr=$("drawer"),btn=$("menubtn"),sc=$("scrim");
+ const setOpen=o=>{dr.classList.toggle("open",o);sc.hidden=!o;btn.setAttribute("aria-expanded",o)};
+ const showPage=p=>{document.body.classList.remove("page-fluoreszenz","page-phosphoreszenz");if(p!=="daten")document.body.classList.add("page-"+p);
+  dr.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("on",b.dataset.page===p));
+  window.dispatchEvent(new Event("resize"));update()};
+ for(const[id,label]of VIEWS){const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.go=id;$("sub-dat").appendChild(b)}
+ dr.querySelectorAll(".pill").forEach(b=>b.onclick=()=>{const sub=$("sub-"+b.dataset.grp),open=sub.hidden;sub.hidden=!open;b.setAttribute("aria-expanded",open)});
+ dr.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{showPage(b.dataset.page);setOpen(false)});
+ dr.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const id=b.dataset.go;showPage("daten");if(viewState[id]===false){viewState[id]=true;applyViews();update()}
+  setOpen(false);setTimeout(()=>$(id).scrollIntoView({behavior:"smooth",block:"start"}),60)});
+ btn.onclick=()=>setOpen(!dr.classList.contains("open"));sc.onclick=()=>setOpen(false);
+ addEventListener("keydown",e=>{if(e.key==="Escape")setOpen(false)})})();
+/*FL-PURE-START*/
+const FL_HC=1239.841984;
+const flTok=c=>{const o={};for(const t of String(c).split(".")){const m=t.match(/^(\d+)([a-z])(\d*)$/);if(m)o[m[1]+m[2]]=(o[m[1]+m[2]]||0)+(+(m[3]||1))}return o};
+const flE=t=>{const m=t.match(/^(\d+)([a-z])$/);return m?+m[1]+0.25*L.indexOf(m[2]):99};
+/* Elektronenbewegung beim Übergang oberer Zustand -> unterer Zustand: Das Elektron verlässt "from" und landet in "to". */
+function flMove(hi,lo){const a=flTok(hi),b=flTok(lo);let from=null,to=null;
+ for(const k in a)if(a[k]>(b[k]||0))from=k;
+ for(const k in b)if(b[k]>(a[k]||0))to=k;
+ return{from,to}}
+/* Resonanzen: Übergänge ins Grundniveau (Absorption), sortiert nach Stärke A*lambda^2 */
+function flResonances(Z){const lv=EM[Z];if(!lv||!lv.length)return[];
+ const g0=lv.reduce((a,l)=>l[0]<a[0]?l:a),gc=g0[1],m=new Map();
+ lv.forEach(([E,c,outs],i)=>{for(const[j,A]of outs){const Ej=lv[j][0];if(lv[j][1]!==gc||Ej>0.5||!(A>0))continue;
+  const w=FL_HC/(E-Ej);if(!(w>=30&&w<=1000))continue;const k=w.toFixed(1),s=A*w*w,o=m.get(k);if(!o||o.s<s)m.set(k,{w:+k,s,i,j,A})}});
+ return[...m.values()].sort((a,b)=>b.s-a.s)}
+/* nächster Zerfallsschritt eines Niveaus, gewichtet nach A; null = metastabil oder Grundzustand */
+function flNext(Z,i){const lv=EM[Z],E=lv[i][0];
+ const o=lv[i][2].filter(([j,A])=>A>100&&lv[j][0]<E-1e-6);if(!o.length)return null;
+ let r=Math.random()*o.reduce((a,x)=>a+x[1],0);for(const x of o){r-=x[1];if(r<=0)return x}return o[o.length-1]}
+/* Ringe: Grundzustands-Unterschalen plus Orbitale, die in den stärksten Kaskaden vorkommen */
+function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[Z];
+ const add=t=>{if(t&&!gset.includes(t)&&+t.match(/^\d+/)[0]<=12)extra.add(t)};
+ const walk=(i,d)=>{if(d>2)return;const o=lv[i][2].filter(([j,A])=>A>100&&lv[j][0]<lv[i][0]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  for(const[j]of o){const mv=flMove(lv[i][1],lv[j][1]);add(mv.from);add(mv.to);walk(j,d+1)}};
+ for(const r of res.slice(0,5)){const mv=flMove(lv[r.i][1],lv[r.j][1]);add(mv.from);add(mv.to);walk(r.i,0)}
+ const ex=[...extra].sort((a,b)=>flE(a)-flE(b)).slice(0,5);
+ return[...new Set([...gset,...ex])].sort((a,b)=>flE(a)-flE(b))}
+/*FL-PURE-END*/
+/*FL-UI-START*/
+(function(){
+ const cv=$("fl-cv"),ctx=cv.getContext("2d"),sel=$("fl-el"),sl=$("fl-sl"),msg=$("fl-msg"),fire=$("fl-fire");
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),fmt=(x,d=1)=>x.toFixed(d).replace(".",",");
+ const S={Z:11,res:[],rings:[],els:[],ph:[],flash:[],hl:new Set(),busy:false,t:0,W:600,H:380,data:false};
+ const wlRGB=w=>{let r=0,g=0,b=0;
+  if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
+  else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else if(w<=780){r=1}
+  const f=w>700?.3+.7*(780-w)/80:w<420?.3+.7*(w-380)/40:1;return[r,g,b].map(v=>Math.round(255*Math.pow(Math.max(0,v)*f,.8)))};
+ const color=w=>w<380?"#b79cff":w>780?"#ff8a80":"rgb("+wlRGB(w).join(",")+")";
+ const kind=w=>w<380?" (UV, unsichtbar)":w>780?" (Infrarot, unsichtbar)":"";
+ const say=t=>{msg.textContent=t};
+ for(let z=1;z<=118;z++){const o=document.createElement("option");o.value=z;o.textContent=z+" · "+EL[z-1][1];sel.appendChild(o)}
+ sel.value=11;
+ /* Regler-Verlauf: UV violett, sichtbar Regenbogen, IR rot */
+ const MIN=30,MAX=1000,pos=w=>(w-MIN)/(MAX-MIN);
+ {const st=[];for(let w=MIN;w<=MAX;w+=10){const c=w<380?"rgb(70,40,140)":w>780?"rgb(90,20,20)":color(w);st.push(c+" "+(pos(w)*100).toFixed(1)+"%")}
+  sl.style.setProperty("--fl-grad","linear-gradient(90deg,"+st.join(",")+")")}
+ const showWl=()=>{const w=+sl.value;$("fl-wl").textContent=fmt(w)+" nm";$("fl-ev").textContent=fmt(FL_HC/w,2)+" eV"+kind(w)};
+ sl.min=MIN;sl.max=MAX;sl.oninput=showWl;
+ /* Szene aufbauen */
+ function size(){const w=Math.max(280,cv.parentElement.clientWidth||600),h=Math.round(Math.min(440,Math.max(300,w*.8))),d=window.devicePixelRatio||1;
+  S.W=w;S.H=h;cv.width=w*d;cv.height=h*d;cv.style.height=h+"px";ctx.setTransform(d,0,0,d,0,0);layout()}
+ const R=()=>Math.min(S.W*.42,S.H/2-14);
+ const ringR=t=>{const n=S.rings.length;if(!n)return 30;let i=S.rings.indexOf(t);
+  if(i<0){const e=flE(t);i=0;let b=1e9;S.rings.forEach((r,k)=>{const d=Math.abs(flE(r)-e);if(d<b){b=d;i=k}})}
+  return 26+i*(R()-26)/Math.max(1,n-1)};
+ function layout(){const g=S.data?ground(S.Z):{};S.els=[];let k=0;
+  for(const t of S.rings){const c=g[t]||0;for(let i=0;i<c;i++)S.els.push({home:t,tok:t,r:ringR(t),tr:ringR(t),a:Math.PI*2*i/c+k,w:(k%2?-1:1)*(.7/(1+k*.12)),exc:false});k+=1}}
+ function build(){S.res=flResonances(S.Z);S.data=!!EM[S.Z]&&S.res.length>0;
+  S.rings=S.data?flRings(S.Z,S.res):[];layout();ticks();showWl();
+  if(!S.data){say(EM[S.Z]?"Für dieses Atom gibt es in den Daten keine Resonanz im Bereich 30 bis 1000 nm.":"Für dieses Atom liegen keine Daten vor.");return}
+  const top=S.res[0];sl.value=top.w;showWl();
+  say(EL[S.Z-1][1]+": "+S.res.length+" Resonanzen gefunden. Die stärkste liegt bei "+fmt(top.w)+" nm"+kind(top.w)+". Stelle sie ein und feuere ein Photon ab.")}
+ function ticks(){const t=$("fl-ticks"),c=$("fl-chips");t.textContent="";c.textContent="";
+  S.res.forEach(r=>{const i=document.createElement("i");i.style.left=(pos(r.w)*100)+"%";t.appendChild(i)});
+  S.res.slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.className="fl-chip";
+   b.innerHTML='<i style="background:'+color(r.w)+'"></i>'+fmt(r.w)+" nm";b.onclick=()=>{sl.value=r.w;showWl()};c.appendChild(b)})}
+ function load(Z){S.Z=Z;S.data=false;S.rings=[];S.els=[];S.res=[];ticks();say("Daten werden geladen …");ensureData(Z);
+  const t=setInterval(()=>{if(S.Z!==Z){clearInterval(t);return}if(LOADED[Z]===2){clearInterval(t);build()}},120)}
+ sel.onchange=()=>{if(!S.busy)load(+sel.value);else sel.value=S.Z};
+ const jump=(from,to)=>{const e=S.els.filter(x=>x.tok===from).sort((a,b)=>b.r-a.r)[0]||S.els.filter(x=>!x.exc).sort((a,b)=>b.r-a.r)[0];
+  if(!e)return null;if(to){e.tok=to;e.tr=ringR(to)}return e};
+ const step=d=>{const w=+sl.value,rs=S.res.map(r=>r.w).sort((a,b)=>a-b);
+  const n=d>0?rs.find(x=>x>w+.05):[...rs].reverse().find(x=>x<w-.05);if(n){sl.value=n;showWl()}};
+ $("fl-next").onclick=()=>step(1);$("fl-prev").onclick=()=>step(-1);
+ /* Ablauf */
+ async function run(){
+  if(S.busy||!S.data)return;S.busy=true;fire.disabled=true;sel.disabled=true;
+  const w=+sl.value,cx=S.W/2,cy=S.H/2,tol=Math.max(.6,w*.002),lv=EM[S.Z];
+  const hit=S.res.filter(r=>Math.abs(r.w-w)<=tol).sort((a,b)=>Math.abs(a.w-w)-Math.abs(b.w-w))[0];
+  const ph={x:-40,y:cy,vx:Math.min(320,S.W*.55),vy:0,w,life:1,in:true};S.ph.push(ph);
+  say("Photon mit "+fmt(w)+" nm ("+fmt(FL_HC/w,2)+" eV)"+kind(w)+" fliegt auf das Atom zu …");
+  const stop=hit?cx-R()*.35:S.W+60;
+  while(ph.x<stop)await sleep(30);
+  if(!hit){const near=S.res.length?S.res.reduce((a,r)=>Math.abs(r.w-w)<Math.abs(a.w-w)?r:a):null;
+   say("Keine Resonanz: Das Photon fliegt durch."+(near?"\nDie nächste Resonanz liegt bei "+fmt(near.w)+" nm, also "+fmt(Math.abs(FL_HC/w-FL_HC/near.w),2)+" eV daneben.":""));
+   S.ph=S.ph.filter(p=>p!==ph);S.busy=false;fire.disabled=false;sel.disabled=false;return}
+  /* Absorption */
+  S.ph=S.ph.filter(p=>p!==ph);S.flash.push({x:cx,y:cy,t:0,c:color(w)});
+  const mv0=flMove(lv[hit.i][1],lv[hit.j][1]),e=jump(mv0.to,mv0.from);if(e)e.exc=true;
+  S.hl=new Set([mv0.to,mv0.from].filter(Boolean));
+  say("Resonanz! Das Photon wird absorbiert."+(mv0.from?"\nEin Elektron springt von "+mv0.to+" nach "+mv0.from+".":"\nDas Atom ist jetzt angeregt."));
+  await sleep(1500);
+  let cur=hit.i,nx,n=0,seen=[],emitted=[];
+  while((nx=flNext(S.Z,cur))&&n++<12){
+   const j=nx[0],dE=lv[cur][0]-lv[j][0],w2=FL_HC/dE,mv=flMove(lv[cur][1],lv[j][1]),a=Math.random()*Math.PI*2;
+   S.ph.push({x:cx,y:cy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,w:w2,life:1,in:false});
+   if(e&&mv.to){e.tok=mv.to;e.tr=ringR(mv.to)}S.hl=new Set([mv.from,mv.to].filter(Boolean));
+   seen.push(fmt(w2)+" nm"+kind(w2));emitted.push(w2);cur=j;
+   say("Das Elektron fällt zurück"+(mv.from&&mv.to?" ("+mv.from+" → "+mv.to+")":"")+" und sendet ein Photon aus:\n"+seen.join("\n"));
+   await sleep(1600)}
+  const isGround=lv[cur][1]===lv.reduce((a,l)=>l[0]<a[0]?l:a)[1];
+  if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();
+  say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Er zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
+  S.busy=false;fire.disabled=false;sel.disabled=false}
+ fire.onclick=run;
+ /* Zeichnen */
+ const glow=(x,y,r,c,a)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1};
+ let last=0;
+ function frame(ts){requestAnimationFrame(frame);if(!document.body.classList.contains("page-fluoreszenz")){last=ts;return}
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;S.t+=dt;const W=S.W,H=S.H,cx=W/2,cy=H/2;ctx.clearRect(0,0,W,H);
+  /* Ringe */
+  S.rings.forEach(t=>{const r=ringR(t),on=S.hl.has(t);ctx.strokeStyle=on?"rgba(255,213,74,.85)":"rgba(160,185,235,.16)";ctx.lineWidth=on?2:1;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+   ctx.fillStyle=on?"#ffd54a":"rgba(170,190,230,.5)";ctx.font="10px system-ui";ctx.fillText(t,cx+r*.707+3,cy-r*.707-2)});
+  /* Kern */
+  glow(cx,cy,34,"rgba(255,160,60,.9)",.75+.1*Math.sin(S.t*2));ctx.fillStyle="#ffb35c";ctx.beginPath();ctx.arc(cx,cy,9,0,7);ctx.fill();
+  ctx.fillStyle="rgba(10,10,20,.85)";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText(S.data?EL[S.Z-1][0]:"",cx,cy+3.5);ctx.textAlign="left";
+  /* Elektronen */
+  for(const e of S.els){e.a+=e.w*dt*(e.exc?.6:1);e.r+=(e.tr-e.r)*Math.min(1,dt*5);const x=cx+Math.cos(e.a)*e.r,y=cy+Math.sin(e.a)*e.r;
+   if(e.exc){glow(x,y,20,"rgba(255,220,90,1)",.55+.25*Math.sin(S.t*8));ctx.fillStyle="#ffe27a"}else{glow(x,y,10,"rgba(110,170,255,1)",.55);ctx.fillStyle="#cfe3ff"}
+   ctx.beginPath();ctx.arc(x,y,e.exc?4.2:3,0,7);ctx.fill()}
+  /* Blitz bei Absorption */
+  S.flash=S.flash.filter(f=>(f.t+=dt)<.9);for(const f of S.flash){ctx.strokeStyle=f.c;ctx.globalAlpha=1-f.t/.9;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*R()*1.1,0,7);ctx.stroke();ctx.globalAlpha=1}
+  /* Photonen als Wellenpakete */
+  S.ph=S.ph.filter(p=>p.x>-80&&p.x<W+80&&p.y>-80&&p.y<H+80&&p.life>0);
+  for(const p of S.ph){p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.in){const d=Math.hypot(p.x-cx,p.y-cy);if(d>R()*1.1)p.life-=dt*.8}
+   const ang=Math.atan2(p.vy,p.vx),c=color(p.w),len=70,k=Math.max(14,Math.min(34,(p.w)/22+8));
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.globalAlpha=Math.max(0,p.life);ctx.beginPath();
+   for(let u=-len;u<=0;u+=2){const env=Math.exp(-Math.pow((u+len/2)/(len/3.2),2)),y=Math.sin((u/k)*Math.PI*2-0)*9*env;u===-len?ctx.moveTo(u,y):ctx.lineTo(u,y)}
+   ctx.stroke();ctx.restore()}
+  if(!S.data){ctx.fillStyle="rgba(200,210,235,.6)";ctx.font="14px system-ui";ctx.textAlign="center";ctx.fillText(msg.textContent.split("\n")[0].slice(0,60),cx,cy+R()+10);ctx.textAlign="left"}}
+ requestAnimationFrame(frame);
+ addEventListener("resize",size);new ResizeObserver(size).observe(cv.parentElement);
+ size();showWl();load(11);
+})();
+/*FL-UI-END*/
 frame();loadConsts().finally(update);
 </script></body></html>
