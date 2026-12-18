@@ -212,17 +212,17 @@ function evAxis(ctx,u,y,x,top,mark){
   if(used.some(v=>Math.abs(v-yy)<11))continue;used.push(yy);
   ctx.fillStyle=e===mark?"#ffd54a":"#ddd";ctx.fillText(Math.abs(e)<.0005?"0":e.toFixed(2).replace(".",",").replace("-","−"),x+7,yy+3.5)}
 }
-function measuredLevels(N){const E0=-IE[N-1],[g,list]=LV[N]||[null,[]];
- const found=list.filter(([c,ek])=>!(c===g&&ek<.3)).map(([c,ek])=>({c,e:E0+ek})).filter(v=>v.e<0).sort((a,b)=>b.e-a.e);
+function measuredLevels(N){const hasIE=!!IE[N-1],[g,list]=LV[N]||[null,[]],E0=hasIE?-IE[N-1]:-Math.max(1,...list.map(x=>x[1]));
+ const found=list.filter(([c,ek])=>!(c===g&&ek<.3)).map(([c,ek])=>({c,e:E0+ek})).filter(v=>hasIE?v.e<0:v.e<=0).sort((a,b)=>b.e-a.e);
  const {ctx,W,y,u}=levelSetup([E0,...found.map(v=>v.e)],30,16),x0=78,x1=W-52;
  evAxis(ctx,u,y,x1+6,30,E0);ctx.font="10px system-ui";ctx.fillStyle="#bbb";ctx.fillText("Energie ↑",8,12);
  const line=(yy,c,wd)=>{ctx.strokeStyle=c;ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke()};
- ctx.setLineDash([5,4]);line(y(0),"#bbb",1);ctx.setLineDash([]);ctx.fillText("Ionisierungsgrenze",x0,y(0)-5);
+ if(hasIE){ctx.setLineDash([5,4]);line(y(0),"#bbb",1);ctx.setLineDash([]);ctx.fillText("Ionisierungsgrenze",x0,y(0)-5)}
  line(y(E0),"#ffd54a",3);ctx.fillStyle="#ffd54a";ctx.fillText(g||"Grund",8,y(E0)+3);
  let prev=y(0);
  found.forEach((v,i)=>{const yy=y(v.e);line(yy,"#7aa7ff",1.5);prev=Math.max(yy+3,prev+12);ctx.fillStyle="#ddd";ctx.fillText(v.c,8,Math.min(prev,y(E0)-10-(found.length-1-i)*12));
   const sx=x1-10-i*16,ey=y(E0)-2;ctx.strokeStyle="#ff9d45";ctx.beginPath();ctx.moveTo(sx,yy);ctx.lineTo(sx,ey);ctx.moveTo(sx-4,ey-6);ctx.lineTo(sx,ey);ctx.lineTo(sx+4,ey-6);ctx.stroke()});
- $("levelnote").textContent=`Energieniveaus von ${EL[N-1][1]} (neutrales Atom)\nGelb: Grundniveau ${g||""} · Ionisierungsenergie ${IE[N-1]} eV${N>=105?" (theoretischer Wert)":""}\n`+
+ $("levelnote").textContent=`Energieniveaus von ${EL[N-1][1]} (neutrales Atom)\nGelb: Grundniveau ${g||""}${hasIE?` · Ionisierungsenergie ${IE[N-1]} eV${N>=105?" (theoretischer Wert)":""}`:""}\n`+
   (found.length?"Blau: angeregte Niveaus (NIST), Energie über dem Grundniveau:\n"+[...found].reverse().map(v=>`${v.c}: ${(v.e-E0).toFixed(2)} eV`).join(" · "):"Daten nicht verfügbar")}
 
 /* Energieniveaus: obere Zustände fallen unter Photonenaussendung auf den gewählten Zustand zurück. */
@@ -467,12 +467,12 @@ function emScheme(N){
  const seen=new Map();EM[N].forEach(([E,c])=>{const k=c+"|"+E.toFixed(3);if(!seen.has(k))seen.set(k,{c,e:E,k})});
  const all=[...seen.values()],cur=emView&&emView.Z===N?emView:null,curK=cur?cur.c+"|"+cur.e.toFixed(3):null;
  const tg=new Map();if(cur)cur.opts.forEach((o,idx)=>tg.set(o.to+"|"+o.eT.toFixed(3),{o,idx}));
- const zero=IE[N-1]||Math.max(...all.map(v=>v.e)),maxE=zero;
+ const hasIE=!!IE[N-1],zero=hasIE?IE[N-1]:Math.max(...all.map(v=>v.e)),maxE=zero;
  const {ctx,W,H,y:yy,u}=levelSetup(all.map(v=>v.e-zero),30,12),x0=86,x1=W-52,y=e=>yy(e-zero);
  evAxis(ctx,u,yy,x1+6,30,(cur?cur.e:0)-zero);
  const line=(yy,col,wd)=>{ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke()};
  ctx.font="10px system-ui";ctx.fillStyle="#bbb";ctx.fillText("Energie ↑",8,12);
- ctx.setLineDash([5,4]);line(y(zero),"#ff6b6b",1.5);ctx.setLineDash([]);ctx.fillStyle="#ff6b6b";ctx.fillText("Ionisierungsgrenze",x0,y(zero)-5);
+ if(hasIE){ctx.setLineDash([5,4]);line(y(zero),"#ff6b6b",1.5);ctx.setLineDash([]);ctx.fillStyle="#ff6b6b";ctx.fillText("Ionisierungsgrenze",x0,y(zero)-5)}
  const kind=v=>v.k===curK?0:tg.has(v.k)?1:v.e===0?2:3,col=["#ffd54a","#ff9d45","#ffffff","#7aa7ff"],wd=[3,2.5,2,1.5];
  const order=[...all].sort((a,b)=>kind(b)-kind(a)||b.e-a.e);
  for(const v of order)line(y(v.e),col[kind(v)],wd[kind(v)]);
@@ -484,7 +484,7 @@ function emScheme(N){
   ctx.strokeStyle="#ff9d45";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,yc+3);ctx.lineTo(sx,yt-2);
   ctx.moveTo(sx-4,yt-8);ctx.lineTo(sx,yt-2);ctx.lineTo(sx+4,yt-8);ctx.stroke();emHits.push({y:yt,o})})}
  $("levelnote").textContent=`Energieniveaus von ${EL[N-1][1]} (neutrales Atom) · alle ${all.length} Niveaus sind sichtbar\nWeiß: Grundniveau · Gelb: aktueller Zustand · Orange: Niveaus, in die das Elektron als Nächstes fallen kann · Blau: weitere Niveaus\n`+
-  (cur&&(maxE-cur.e)/maxE<.03?`Hinweis: Der aktuelle Zustand liegt nur ${(maxE-cur.e).toFixed(2)} eV unter der Ionisierungsgrenze (rot gestrichelt), deshalb liegen beide Linien fast übereinander.\n`:"")+
+  (hasIE&&cur&&(maxE-cur.e)/maxE<.03?`Hinweis: Der aktuelle Zustand liegt nur ${(maxE-cur.e).toFixed(2)} eV unter der Ionisierungsgrenze (rot gestrichelt), deshalb liegen beide Linien fast übereinander.\n`:"")+
   (cur?(emMode==="choose"?"Tippe auf ein orangenes Niveau, um diesen Übergang abzuspielen.":"Im Zufallsmodus wählt die Simulation das Ziel selbst. Für eigene Auswahl: \u201EReihenfolge selbst wählen\u201C."):"Baue einen angeregten Zustand, um mögliche Übergänge zu sehen.")}
 $("levels").addEventListener("pointerdown",e=>{if(!emView||emMode!=="choose"||emBusy||!emView.play)return;
  const py=e.clientY-e.currentTarget.getBoundingClientRect().top;let b=null;
