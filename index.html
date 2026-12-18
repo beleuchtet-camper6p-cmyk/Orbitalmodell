@@ -116,6 +116,13 @@ body.page-fluoreszenz #page-fluoreszenz{display:flex!important;flex-direction:co
 #fl-pt.big .el{font-size:clamp(9px,2.6vw,14px);border-top-width:3px;border-radius:4px;aspect-ratio:1/1.05}
 #fl-pt.big .el small{display:block;font-size:.55em;opacity:.7}
 #fl-pt.big .fl-ptx{font-size:13px;padding:6px 8px!important}
+.fl-seg{display:flex;border:1px solid #3a4560;border-radius:12px;overflow:hidden}
+.fl-ctl .fl-seg button{border:0;border-radius:0;min-height:44px;background:#111a2e;color:#aab3c5}
+.fl-ctl .fl-seg button.on{background:#1d2c4d;color:#fff;box-shadow:inset 0 -3px 0 #5b9bd5}
+.el.nodata{opacity:.32}
+#fl-load{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;min-width:200px;padding:8px 14px;border-radius:12px;background:rgba(8,12,24,.88);border:1px solid #3a4560;color:#dfe6f5;font-size:13px;text-align:center}
+#fl-load[hidden]{display:none}
+#fl-bar{height:5px;border-radius:3px;background:#1d2c4d;margin-top:6px;overflow:hidden}#fl-bar i{display:block;height:100%;width:0;background:#5b9bd5;transition:width .15s}
 .fl-ctl select,.fl-ctl button{font:15px system-ui,sans-serif;border-radius:12px;border:1px solid #3a4560;background:#111a2e;color:#fff;min-height:44px;padding:0 14px;cursor:pointer}
 .fl-ctl select{flex:1;min-width:140px}
 #fl-fire{background:#5b9bd5;border-color:#5b9bd5;color:#04101e;font-weight:700;min-width:150px}
@@ -142,10 +149,10 @@ body.page-fluoreszenz #page-fluoreszenz{display:flex!important;flex-direction:co
 <div class="sub" id="sub-dat" hidden></div>
 </nav>
 <section class="panel exp-panel" id="page-fluoreszenz"><div class="section-head"><div><h2>Fluoreszenz</h2><p>Ein einzelnes Atom wird mit Licht beschossen. Passt die Photonenenergie genau zu einem Übergang (Resonanz), springt ein Elektron nach oben und sendet danach selbst Licht aus.</p></div></div>
-<div id="fl-stage"><canvas id="fl-cv" aria-label="Atom mit einfallendem Photon"></canvas><div id="fl-pt" role="group" aria-label="Atom wählen"></div></div>
+<div id="fl-stage"><canvas id="fl-cv" aria-label="Atom mit einfallendem Photon"></canvas><div id="fl-load" hidden><span id="fl-loadtxt"></span><div id="fl-bar"><i></i></div></div><div id="fl-pt" role="group" aria-label="Atom wählen"></div></div>
 <div id="fl-msg" aria-live="polite">Wähle ein Atom und eine Wellenlänge, dann schieße ein Photon ab.</div>
 <div class="fl-ctl">
-<div class="fl-row"><b id="fl-name" style="flex:1;min-width:140px;font-size:16px;color:#fff"></b><button type="button" id="fl-fire">Photon abfeuern</button></div>
+<div class="fl-row"><b id="fl-name" style="flex:1;min-width:120px;font-size:16px;color:#fff"></b><div class="fl-seg" role="group" aria-label="Darstellung"><button type="button" data-m="bohr" class="on">Bohr-Modell</button><button type="button" data-m="orb">Orbitale</button></div><button type="button" id="fl-fire">Photon abfeuern</button></div>
 <div><div class="fl-top"><b id="fl-wl">589,0 nm</b><span id="fl-ev"></span></div>
 <div class="fl-track"><input type="range" id="fl-sl" min="30" max="1000" step="0.1" value="589" aria-label="Wellenlänge des Photons"><div id="fl-ticks"></div></div></div>
 <div class="fl-row"><button type="button" id="fl-prev" aria-label="Vorherige Resonanz">◀</button><button type="button" id="fl-next" aria-label="Nächste Resonanz">▶</button><span id="fl-hint" style="color:#aab3c5;font-size:13px">Striche unter dem Regler: Resonanzen</span></div>
@@ -605,7 +612,7 @@ applyViews();
 /* Menü links: Experimente / Daten */
 (function(){const dr=$("drawer"),btn=$("menubtn"),sc=$("scrim");
  const setOpen=o=>{dr.classList.toggle("open",o);sc.hidden=!o;btn.setAttribute("aria-expanded",o)};
- const showPage=p=>{document.body.classList.remove("page-fluoreszenz","page-phosphoreszenz");if(p!=="daten")document.body.classList.add("page-"+p);
+ const showPage=p=>{if(p==="fluoreszenz"&&window.flPreload)window.flPreload();document.body.classList.remove("page-fluoreszenz","page-phosphoreszenz");if(p!=="daten")document.body.classList.add("page-"+p);
   dr.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("on",b.dataset.page===p));
   window.dispatchEvent(new Event("resize"));update()};
  for(const[id,label]of VIEWS){const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.go=id;$("sub-dat").appendChild(b)}
@@ -647,7 +654,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
 (function(){
  const cv=$("fl-cv"),ctx=cv.getContext("2d"),pt=$("fl-pt"),sl=$("fl-sl"),msg=$("fl-msg"),fire=$("fl-fire");
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),fmt=(x,d=1)=>x.toFixed(d).replace(".",",");
- const S={Z:11,res:[],rings:[],els:[],ph:[],flash:[],hl:new Set(),busy:false,t:0,W:600,H:380,data:false};
+ const S={Z:11,res:[],rings:[],els:[],ph:[],flash:[],hl:new Set(),busy:false,t:0,W:600,H:380,data:false,mode:"bohr",cnt:{},act:null,clouds:new Map()};
  const wlRGB=w=>{let r=0,g=0,b=0;
   if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
   else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else if(w<=780){r=1}
@@ -656,11 +663,26 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  const kind=w=>w<380?" (UV, unsichtbar)":w>780?" (Infrarot, unsichtbar)":"";
  const say=t=>{msg.textContent=t};
  const btns={},mark=Z=>{for(const k in btns)btns[k].classList.toggle("on",+k===Z);$("fl-name").textContent=EL[Z-1][1]+" (Z = "+Z+")"};
+ const flagData=(Z,has)=>{for(const bt of [btns[Z],document.querySelector('#pt .el[data-z="'+Z+'"]')])if(bt)bt.classList.toggle("nodata",!has)};
+ const probe=()=>getZip().then(z=>{for(let Z=1;Z<=118;Z++)flagData(Z,!!z.file(EL[Z-1][0]+".csv"))}).catch(()=>{});
+ /* Beim Öffnen des Experiments alle Elemente laden und prüfen, welche Daten haben */
+ let pre=null;
+ const preload=()=>pre||(pre=(async()=>{
+  const box=$("fl-load"),txt=$("fl-loadtxt"),bar=$("fl-bar").firstElementChild;box.hidden=false;lock(true);
+  for(let Z=1;Z<=118;Z++){
+   txt.textContent="Daten werden geladen … "+Z+" / 118";bar.style.width=(Z/118*100)+"%";
+   while(LOADED[Z]===1)await sleep(40);
+   if(!LOADED[Z]){LOADED[Z]=1;try{const t=await loadCsv(EL[Z-1][0]);if(t)buildElement(Z,t)}catch(e){}LOADED[Z]=2}
+   flagData(Z,!!EM[Z]&&flResonances(Z).length>0);
+   await sleep(0)}
+  box.hidden=true;lock(false);update()})());
+ window.flPreload=preload;
  const lock=b=>{pt.style.pointerEvents=b?"none":"";pt.style.opacity=b?.55:1};
  for(let Z=1;Z<=118;Z++){const[c,r]=ptPos(Z),b=document.createElement("button"),k=r>8?3:c<3?0:c>12?1:2;
   b.type="button";b.className="el";b.style.gridColumn=c;b.style.gridRow=r;b.style.setProperty("--c",COL[k]);
-  b.innerHTML=EL[Z-1][0]+"<small>"+Z+"</small>";b.title=EL[Z-1][1];if(Z>108)b.style.opacity=.45;
+  b.innerHTML=EL[Z-1][0]+"<small>"+Z+"</small>";b.title=EL[Z-1][1];
   b.onclick=()=>{if(!S.busy)load(Z)};pt.appendChild(b);btns[Z]=b}
+ probe();
  /* Regler-Verlauf: UV violett, sichtbar Regenbogen, IR rot */
  const MIN=30,MAX=1000,pos=w=>(w-MIN)/(MAX-MIN);
  {const st=[];for(let w=MIN;w<=MAX;w+=10){const c=w<380?"rgb(70,40,140)":w>780?"rgb(90,20,20)":color(w);st.push(c+" "+(pos(w)*100).toFixed(1)+"%")}
@@ -674,9 +696,9 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  const ringR=t=>{const n=S.rings.length;if(!n)return 30;let i=S.rings.indexOf(t);
   if(i<0){const e=flE(t);i=0;let b=1e9;S.rings.forEach((r,k)=>{const d=Math.abs(flE(r)-e);if(d<b){b=d;i=k}})}
   return 26+i*(R()-26)/Math.max(1,n-1)};
- function layout(){const g=S.data?ground(S.Z):{};S.els=[];let k=0;
+ function layout(){const g=S.data?ground(S.Z):{};S.cnt=g;S.act=null;S.els=[];let k=0;
   for(const t of S.rings){const c=g[t]||0;for(let i=0;i<c;i++)S.els.push({home:t,tok:t,r:ringR(t),tr:ringR(t),a:Math.PI*2*i/c+k,w:(k%2?-1:1)*(.7/(1+k*.12)),exc:false});k+=1}}
- function build(){S.res=flResonances(S.Z);S.data=!!EM[S.Z]&&S.res.length>0;
+ function build(){S.res=flResonances(S.Z);S.data=!!EM[S.Z]&&S.res.length>0;if(!S.data)flagData(S.Z,false);
   S.rings=S.data?flRings(S.Z,S.res):[];layout();ticks();showWl();
   if(!S.data){say(EM[S.Z]?"Für dieses Atom gibt es in den Daten keine Resonanz im Bereich 30 bis 1000 nm.":"Für dieses Atom liegen keine Daten vor.");return}
   const top=S.res[0];sl.value=top.w;showWl();
@@ -706,7 +728,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
    S.ph=S.ph.filter(p=>p!==ph);S.busy=false;fire.disabled=false;lock(false);return}
   /* Absorption */
   S.ph=S.ph.filter(p=>p!==ph);S.flash.push({x:cx,y:cy,t:0,c:color(w)});
-  const mv0=flMove(lv[hit.i][1],lv[hit.j][1]),e=jump(mv0.to,mv0.from);if(e)e.exc=true;
+  const mv0=flMove(lv[hit.i][1],lv[hit.j][1]),e=jump(mv0.to,mv0.from);if(e){e.exc=true;S.act=e}
   S.hl=new Set([mv0.to,mv0.from].filter(Boolean));
   say("Resonanz! Das Photon wird absorbiert."+(mv0.from?"\nEin Elektron springt von "+mv0.to+" nach "+mv0.from+".":"\nDas Atom ist jetzt angeregt."));
   await sleep(1500);
@@ -719,25 +741,48 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
    say("Das Elektron fällt zurück"+(mv.from&&mv.to?" ("+mv.from+" → "+mv.to+")":"")+" und sendet ein Photon aus:\n"+seen.join("\n"));
    await sleep(1600)}
   const isGround=lv[cur][1]===lv.reduce((a,l)=>l[0]<a[0]?l:a)[1];
-  if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();
+  if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();S.act=null;
   say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Er zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
   S.busy=false;fire.disabled=false;lock(false)}
  fire.onclick=run;
+ document.querySelectorAll(".fl-seg button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;document.querySelectorAll(".fl-seg button").forEach(x=>x.classList.toggle("on",x===b))});
  /* Zeichnen */
  const glow=(x,y,r,c,a)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1};
+ /* Orbitale: Punktwolken |P_l(cos θ)|² mit Radialverteilung, Vorzeichen als Farbe */
+ const leg=(l,x)=>{let a=1,b=x;if(l===0)return 1;for(let k=2;k<=l;k++){const c=((2*k-1)*x*b-(k-1)*a)/k;a=b;b=c}return b};
+ const cloudOf=tok=>{const l=L.indexOf(tok.replace(/\d+/,"")),N=900,k=2*l+3,pts=new Float32Array(N*4);let i=0;
+  while(i<N){let g=0;for(let q=0;q<k;q++)g-=Math.log(1-Math.random());const r=g/k;if(r>2.3)continue;
+   const x=Math.random()*2-1,pl=leg(l,x);if(Math.random()>pl*pl)continue;const sn=Math.sqrt(1-x*x),ph=Math.random()*Math.PI*2;
+   pts[i*4]=sn*Math.cos(ph)*r;pts[i*4+1]=sn*Math.sin(ph)*r;pts[i*4+2]=x*r;pts[i*4+3]=pl>=0?1:-1;i++}return pts};
+ function drawOrb(dt,cx,cy){
+  for(const t of S.rings){const c=S.cnt[t]||0;if(!c)continue;const r=ringR(t),g=ctx.createRadialGradient(cx,cy,Math.max(1,r-9),cx,cy,r+9);
+   g.addColorStop(0,"rgba(110,170,255,0)");g.addColorStop(.5,"rgba(110,170,255,"+(.05+.012*Math.min(c,6))+")");g.addColorStop(1,"rgba(110,170,255,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r+9,0,7);ctx.fill()}
+  if(!S.act||!S.els.includes(S.act))S.act=S.els.length?S.els.reduce((a,b)=>flE(b.home)>flE(a.home)?b:a):null;
+  const act=S.act;if(act&&!S.clouds.has(act.tok))S.clouds.set(act.tok,{tok:act.tok,a:0,pts:cloudOf(act.tok)});
+  const yaw=S.t*.4,cy1=Math.cos(yaw),sy1=Math.sin(yaw),ct=Math.cos(.5),st=Math.sin(.5);
+  ctx.globalCompositeOperation="lighter";
+  for(const[t,c]of S.clouds){const on=act&&c.tok===act.tok;c.a+=((on?1:0)-c.a)*Math.min(1,dt*3.5);if(!on&&c.a<.02){S.clouds.delete(t);continue}
+   const R0=ringR(c.tok),P=c.pts,exc=act&&on&&act.exc;
+   for(let i=0;i<P.length;i+=4){const x1=P[i]*cy1+P[i+2]*sy1,z1=-P[i]*sy1+P[i+2]*cy1,y2=P[i+1]*ct-z1*st,z2=P[i+1]*st+z1*ct;
+    const al=(.16+.22*(z2+1)/2)*c.a;ctx.fillStyle=P[i+3]>0?(exc?"rgba(255,225,110,"+al+")":"rgba(120,190,255,"+al+")"):(exc?"rgba(255,150,70,"+al+")":"rgba(255,160,100,"+al+")");
+    ctx.fillRect(cx+x1*R0-1,cy+y2*R0-1,2,2)}}
+  ctx.globalCompositeOperation="source-over";
+  if(act){ctx.fillStyle="rgba(200,215,245,.75)";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(act.tok+(act.exc?" (angeregt)":""),cx,cy+R()+12);ctx.textAlign="left"}}
  let last=0;
  function frame(ts){requestAnimationFrame(frame);if(!document.body.classList.contains("page-fluoreszenz")){last=ts;return}
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;S.t+=dt;const W=S.W,H=S.H,cx=W/2,cy=H/2;ctx.clearRect(0,0,W,H);
   /* Ringe */
-  S.rings.forEach(t=>{const r=ringR(t),on=S.hl.has(t);ctx.strokeStyle=on?"rgba(255,213,74,.85)":"rgba(160,185,235,.16)";ctx.lineWidth=on?2:1;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+  if(S.mode==="bohr")S.rings.forEach(t=>{const r=ringR(t),on=S.hl.has(t);ctx.strokeStyle=on?"rgba(255,213,74,.85)":"rgba(160,185,235,.16)";ctx.lineWidth=on?2:1;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
    ctx.fillStyle=on?"#ffd54a":"rgba(170,190,230,.5)";ctx.font="10px system-ui";ctx.fillText(t,cx+r*.707+3,cy-r*.707-2)});
   /* Kern */
   glow(cx,cy,34,"rgba(255,160,60,.9)",.75+.1*Math.sin(S.t*2));ctx.fillStyle="#ffb35c";ctx.beginPath();ctx.arc(cx,cy,9,0,7);ctx.fill();
   ctx.fillStyle="rgba(10,10,20,.85)";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText(S.data?EL[S.Z-1][0]:"",cx,cy+3.5);ctx.textAlign="left";
   /* Elektronen */
-  for(const e of S.els){e.a+=e.w*dt*(e.exc?.6:1);e.r+=(e.tr-e.r)*Math.min(1,dt*5);const x=cx+Math.cos(e.a)*e.r,y=cy+Math.sin(e.a)*e.r;
+  for(const e of S.els){e.a+=e.w*dt*(e.exc?.6:1);e.r+=(e.tr-e.r)*Math.min(1,dt*5);if(S.mode!=="bohr")continue;const x=cx+Math.cos(e.a)*e.r,y=cy+Math.sin(e.a)*e.r;
    if(e.exc){glow(x,y,20,"rgba(255,220,90,1)",.55+.25*Math.sin(S.t*8));ctx.fillStyle="#ffe27a"}else{glow(x,y,10,"rgba(110,170,255,1)",.55);ctx.fillStyle="#cfe3ff"}
    ctx.beginPath();ctx.arc(x,y,e.exc?4.2:3,0,7);ctx.fill()}
+  if(S.mode==="orb")drawOrb(dt,cx,cy);
   /* Blitz bei Absorption */
   S.flash=S.flash.filter(f=>(f.t+=dt)<.9);for(const f of S.flash){ctx.strokeStyle=f.c;ctx.globalAlpha=1-f.t/.9;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*R()*1.1,0,7);ctx.stroke();ctx.globalAlpha=1}
   /* Photonen als Wellenpakete */
