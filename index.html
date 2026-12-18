@@ -95,10 +95,27 @@ body.page-fluoreszenz #page-fluoreszenz,body.page-phosphoreszenz #page-phosphore
 body.page-fluoreszenz>.panel:not(.exp-panel),body.page-phosphoreszenz>.panel:not(.exp-panel){display:none!important}
 #page-fluoreszenz{padding:0;background:#05070d;color:#e8ecf5;border-radius:16px;overflow:hidden}
 #page-fluoreszenz .section-head{padding:14px 16px 0}#page-fluoreszenz h2{color:#fff}#page-fluoreszenz p{color:#aab3c5}
-#fl-cv{display:block;width:100%;background:radial-gradient(ellipse at 50% 50%,#101a33 0%,#05070d 70%)}
+#fl-cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:radial-gradient(ellipse at 50% 50%,#101a33 0%,#05070d 70%)}
 #fl-msg{padding:10px 16px;min-height:3.6em;font-size:14px;line-height:1.45;color:#dfe6f5;white-space:pre-line}
 .fl-ctl{display:grid;gap:12px;padding:6px 16px 18px}
 .fl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#fl-stage{position:relative;flex:1;min-height:0}
+body.page-fluoreszenz{overflow:hidden}
+body.page-fluoreszenz #page-fluoreszenz{display:flex!important;flex-direction:column;position:fixed;inset:0;z-index:20;border-radius:0;border:0;margin:0}
+#page-fluoreszenz .section-head{position:absolute;z-index:4;left:68px;top:calc(env(safe-area-inset-top,0px) + 16px);margin:0;padding:0;pointer-events:none}
+#page-fluoreszenz .section-head p{display:none}
+#page-fluoreszenz .section-head h2{font-size:20px;margin:0}
+#fl-msg{flex:none;max-height:26vh;overflow:auto}
+.fl-ctl{flex:none;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+#fl-pt{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:3;width:clamp(190px,46%,300px);box-sizing:border-box;padding:4px;display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(7,auto) 3px repeat(2,auto);gap:1px;background:rgba(8,12,24,.78);border:1px solid rgba(120,140,190,.28);border-radius:8px;transition:width .2s}
+#fl-pt .el{background:#111a2e;color:#cfd8ea;font-size:6.5px;border-radius:2px;border-top-width:2px;cursor:pointer;padding:0;min-height:0}
+#fl-pt .el small{display:none}
+#fl-pt .el.on{background:var(--c);color:#fff}
+#fl-pt .fl-ptx{grid-column:3/13;grid-row:1/4;align-self:center;background:transparent;border:1px solid #3a4560;border-radius:6px;color:#9fb4d8;font:10px system-ui,sans-serif;min-height:0!important;padding:3px 4px!important;cursor:pointer}
+#fl-pt.big{width:calc(100% - 16px);left:8px;background:rgba(5,7,13,.95);padding:8px}
+#fl-pt.big .el{font-size:clamp(9px,2.6vw,14px);border-top-width:3px;border-radius:4px;aspect-ratio:1/1.05}
+#fl-pt.big .el small{display:block;font-size:.55em;opacity:.7}
+#fl-pt.big .fl-ptx{font-size:13px;padding:6px 8px!important}
 .fl-ctl select,.fl-ctl button{font:15px system-ui,sans-serif;border-radius:12px;border:1px solid #3a4560;background:#111a2e;color:#fff;min-height:44px;padding:0 14px;cursor:pointer}
 .fl-ctl select{flex:1;min-width:140px}
 #fl-fire{background:#5b9bd5;border-color:#5b9bd5;color:#04101e;font-weight:700;min-width:150px}
@@ -125,10 +142,10 @@ body.page-fluoreszenz>.panel:not(.exp-panel),body.page-phosphoreszenz>.panel:not
 <div class="sub" id="sub-dat" hidden></div>
 </nav>
 <section class="panel exp-panel" id="page-fluoreszenz"><div class="section-head"><div><h2>Fluoreszenz</h2><p>Ein einzelnes Atom wird mit Licht beschossen. Passt die Photonenenergie genau zu einem Übergang (Resonanz), springt ein Elektron nach oben und sendet danach selbst Licht aus.</p></div></div>
-<canvas id="fl-cv" aria-label="Atom mit einfallendem Photon"></canvas>
+<div id="fl-stage"><canvas id="fl-cv" aria-label="Atom mit einfallendem Photon"></canvas><div id="fl-pt" role="group" aria-label="Atom wählen"></div></div>
 <div id="fl-msg" aria-live="polite">Wähle ein Atom und eine Wellenlänge, dann schieße ein Photon ab.</div>
 <div class="fl-ctl">
-<div class="fl-row"><select id="fl-el" aria-label="Atom"></select><button type="button" id="fl-fire">Photon abfeuern</button></div>
+<div class="fl-row"><b id="fl-name" style="flex:1;min-width:140px;font-size:16px;color:#fff"></b><button type="button" id="fl-fire">Photon abfeuern</button></div>
 <div><div class="fl-top"><b id="fl-wl">589,0 nm</b><span id="fl-ev"></span></div>
 <div class="fl-track"><input type="range" id="fl-sl" min="30" max="1000" step="0.1" value="589" aria-label="Wellenlänge des Photons"><div id="fl-ticks"></div></div></div>
 <div class="fl-row"><button type="button" id="fl-prev" aria-label="Vorherige Resonanz">◀</button><button type="button" id="fl-next" aria-label="Nächste Resonanz">▶</button><span id="fl-hint" style="color:#aab3c5;font-size:13px">Striche unter dem Regler: Resonanzen</span></div>
@@ -628,7 +645,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
 /*FL-PURE-END*/
 /*FL-UI-START*/
 (function(){
- const cv=$("fl-cv"),ctx=cv.getContext("2d"),sel=$("fl-el"),sl=$("fl-sl"),msg=$("fl-msg"),fire=$("fl-fire");
+ const cv=$("fl-cv"),ctx=cv.getContext("2d"),pt=$("fl-pt"),sl=$("fl-sl"),msg=$("fl-msg"),fire=$("fl-fire");
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),fmt=(x,d=1)=>x.toFixed(d).replace(".",",");
  const S={Z:11,res:[],rings:[],els:[],ph:[],flash:[],hl:new Set(),busy:false,t:0,W:600,H:380,data:false};
  const wlRGB=w=>{let r=0,g=0,b=0;
@@ -638,8 +655,12 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  const color=w=>w<380?"#b79cff":w>780?"#ff8a80":"rgb("+wlRGB(w).join(",")+")";
  const kind=w=>w<380?" (UV, unsichtbar)":w>780?" (Infrarot, unsichtbar)":"";
  const say=t=>{msg.textContent=t};
- for(let z=1;z<=118;z++){const o=document.createElement("option");o.value=z;o.textContent=z+" · "+EL[z-1][1];sel.appendChild(o)}
- sel.value=11;
+ const btns={},mark=Z=>{for(const k in btns)btns[k].classList.toggle("on",+k===Z);$("fl-name").textContent=EL[Z-1][1]+" (Z = "+Z+")"};
+ const lock=b=>{pt.style.pointerEvents=b?"none":"";pt.style.opacity=b?.55:1};
+ for(let Z=1;Z<=118;Z++){const[c,r]=ptPos(Z),b=document.createElement("button"),k=r>8?3:c<3?0:c>12?1:2;
+  b.type="button";b.className="el";b.style.gridColumn=c;b.style.gridRow=r;b.style.setProperty("--c",COL[k]);
+  b.innerHTML=EL[Z-1][0]+"<small>"+Z+"</small>";b.title=EL[Z-1][1];if(Z>108)b.style.opacity=.45;
+  b.onclick=()=>{if(!S.busy)load(Z)};pt.appendChild(b);btns[Z]=b}
  /* Regler-Verlauf: UV violett, sichtbar Regenbogen, IR rot */
  const MIN=30,MAX=1000,pos=w=>(w-MIN)/(MAX-MIN);
  {const st=[];for(let w=MIN;w<=MAX;w+=10){const c=w<380?"rgb(70,40,140)":w>780?"rgb(90,20,20)":color(w);st.push(c+" "+(pos(w)*100).toFixed(1)+"%")}
@@ -647,8 +668,8 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  const showWl=()=>{const w=+sl.value;$("fl-wl").textContent=fmt(w)+" nm";$("fl-ev").textContent=fmt(FL_HC/w,2)+" eV"+kind(w)};
  sl.min=MIN;sl.max=MAX;sl.oninput=showWl;
  /* Szene aufbauen */
- function size(){const w=Math.max(280,cv.parentElement.clientWidth||600),h=Math.round(Math.min(440,Math.max(300,w*.8))),d=window.devicePixelRatio||1;
-  S.W=w;S.H=h;cv.width=w*d;cv.height=h*d;cv.style.height=h+"px";ctx.setTransform(d,0,0,d,0,0);layout()}
+ function size(){const st=cv.parentElement,w=Math.max(200,st.clientWidth||600),h=Math.max(200,st.clientHeight||380),d=window.devicePixelRatio||1;
+  S.W=w;S.H=h;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);layout()}
  const R=()=>Math.min(S.W*.42,S.H/2-14);
  const ringR=t=>{const n=S.rings.length;if(!n)return 30;let i=S.rings.indexOf(t);
   if(i<0){const e=flE(t);i=0;let b=1e9;S.rings.forEach((r,k)=>{const d=Math.abs(flE(r)-e);if(d<b){b=d;i=k}})}
@@ -664,9 +685,8 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   S.res.forEach(r=>{const i=document.createElement("i");i.style.left=(pos(r.w)*100)+"%";t.appendChild(i)});
   S.res.slice(0,6).forEach(r=>{const b=document.createElement("button");b.type="button";b.className="fl-chip";
    b.innerHTML='<i style="background:'+color(r.w)+'"></i>'+fmt(r.w)+" nm";b.onclick=()=>{sl.value=r.w;showWl()};c.appendChild(b)})}
- function load(Z){S.Z=Z;S.data=false;S.rings=[];S.els=[];S.res=[];ticks();say("Daten werden geladen …");ensureData(Z);
+ function load(Z){mark(Z);S.Z=Z;S.data=false;S.rings=[];S.els=[];S.res=[];ticks();say("Daten werden geladen …");ensureData(Z);
   const t=setInterval(()=>{if(S.Z!==Z){clearInterval(t);return}if(LOADED[Z]===2){clearInterval(t);build()}},120)}
- sel.onchange=()=>{if(!S.busy)load(+sel.value);else sel.value=S.Z};
  const jump=(from,to)=>{const e=S.els.filter(x=>x.tok===from).sort((a,b)=>b.r-a.r)[0]||S.els.filter(x=>!x.exc).sort((a,b)=>b.r-a.r)[0];
   if(!e)return null;if(to){e.tok=to;e.tr=ringR(to)}return e};
  const step=d=>{const w=+sl.value,rs=S.res.map(r=>r.w).sort((a,b)=>a-b);
@@ -674,7 +694,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  $("fl-next").onclick=()=>step(1);$("fl-prev").onclick=()=>step(-1);
  /* Ablauf */
  async function run(){
-  if(S.busy||!S.data)return;S.busy=true;fire.disabled=true;sel.disabled=true;
+  if(S.busy||!S.data)return;S.busy=true;fire.disabled=true;lock(true);
   const w=+sl.value,cx=S.W/2,cy=S.H/2,tol=Math.max(.6,w*.002),lv=EM[S.Z];
   const hit=S.res.filter(r=>Math.abs(r.w-w)<=tol).sort((a,b)=>Math.abs(a.w-w)-Math.abs(b.w-w))[0];
   const ph={x:-40,y:cy,vx:Math.min(320,S.W*.55),vy:0,w,life:1,in:true};S.ph.push(ph);
@@ -683,7 +703,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   while(ph.x<stop)await sleep(30);
   if(!hit){const near=S.res.length?S.res.reduce((a,r)=>Math.abs(r.w-w)<Math.abs(a.w-w)?r:a):null;
    say("Keine Resonanz: Das Photon fliegt durch."+(near?"\nDie nächste Resonanz liegt bei "+fmt(near.w)+" nm, also "+fmt(Math.abs(FL_HC/w-FL_HC/near.w),2)+" eV daneben.":""));
-   S.ph=S.ph.filter(p=>p!==ph);S.busy=false;fire.disabled=false;sel.disabled=false;return}
+   S.ph=S.ph.filter(p=>p!==ph);S.busy=false;fire.disabled=false;lock(false);return}
   /* Absorption */
   S.ph=S.ph.filter(p=>p!==ph);S.flash.push({x:cx,y:cy,t:0,c:color(w)});
   const mv0=flMove(lv[hit.i][1],lv[hit.j][1]),e=jump(mv0.to,mv0.from);if(e)e.exc=true;
@@ -701,7 +721,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   const isGround=lv[cur][1]===lv.reduce((a,l)=>l[0]<a[0]?l:a)[1];
   if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();
   say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Er zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
-  S.busy=false;fire.disabled=false;sel.disabled=false}
+  S.busy=false;fire.disabled=false;lock(false)}
  fire.onclick=run;
  /* Zeichnen */
  const glow=(x,y,r,c,a)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1};
