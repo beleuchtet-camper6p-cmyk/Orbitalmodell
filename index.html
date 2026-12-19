@@ -96,7 +96,7 @@ body.page-fluoreszenz>.panel:not(.exp-panel),body.page-phosphoreszenz>.panel:not
 #page-fluoreszenz{padding:0;background:#05070d;color:#e8ecf5;border-radius:16px;overflow:hidden}
 #page-fluoreszenz .section-head{padding:14px 16px 0}#page-fluoreszenz h2{color:#fff}#page-fluoreszenz p{color:#aab3c5}
 #fl-cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:radial-gradient(ellipse at 50% 50%,#101a33 0%,#05070d 70%)}
-#fl-msg{padding:10px 16px;min-height:3.6em;font-size:14px;line-height:1.45;color:#dfe6f5;white-space:pre-line}
+#fl-msg{padding:10px 16px;min-height:min(104px,22vh);font-size:14px;line-height:1.45;color:#dfe6f5;white-space:pre-line}
 .fl-ctl{display:grid;gap:12px;padding:6px 16px 18px}
 .fl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #fl-stage{position:relative;flex:1;min-height:0}
@@ -691,7 +691,9 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  sl.min=MIN;sl.max=MAX;sl.oninput=showWl;
  /* Szene aufbauen */
  function size(){const st=cv.parentElement,w=Math.max(200,st.clientWidth||600),h=Math.max(200,st.clientHeight||380),d=window.devicePixelRatio||1;
-  S.W=w;S.H=h;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);layout()}
+  S.W=w;S.H=h;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+   /* Während eines Ablaufs bleiben die Elektronen-Objekte erhalten, sonst wartet run() auf ein Elektron, das es nicht mehr gibt */
+   if(S.busy){for(const e of S.els){e.tr=ringR(e.tok);if(!e.xf)e.r=e.tr}}else layout()}
  const R=()=>Math.min(S.W*.42,S.H/2-14);
  const ringR=t=>{const n=S.rings.length;if(!n)return 30;let i=S.rings.indexOf(t);
   if(i<0){const e=flE(t);i=0;let b=1e9;S.rings.forEach((r,k)=>{const d=Math.abs(flE(r)-e);if(d<b){b=d;i=k}})}
@@ -755,7 +757,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
    await xfDone(e);await sleep(700)}
   const isGround=lv[cur][1]===lv.reduce((a,l)=>l[0]<a[0]?l:a)[1];
   if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();S.act=null;
-  say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Er zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
+  say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Dieser Zustand zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
   O.hold=false;S.busy=false;fire.disabled=false;lock(false)}
  fire.onclick=run;
  document.querySelectorAll(".fl-seg button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;document.querySelectorAll(".fl-seg button").forEach(x=>x.classList.toggle("on",x===b))});
