@@ -697,7 +697,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   if(i<0){const e=flE(t);i=0;let b=1e9;S.rings.forEach((r,k)=>{const d=Math.abs(flE(r)-e);if(d<b){b=d;i=k}})}
   return 26+i*(R()-26)/Math.max(1,n-1)};
  function layout(){const g=S.data?ground(S.Z):{};S.cnt=g;S.act=null;S.els=[];let k=0;
-  for(const t of S.rings){const c=g[t]||0;for(let i=0;i<c;i++)S.els.push({home:t,tok:t,r:ringR(t),tr:ringR(t),a:Math.PI*2*i/c+k,w:(k%2?-1:1)*(.7/(1+k*.12)),exc:false});k+=1}}
+  for(const t of S.rings){const c=g[t]||0;for(let i=0;i<c;i++)S.els.push({home:t,tok:t,r:ringR(t),tr:ringR(t),a:Math.PI*2*i/c+k,w:(k%2?-1:1)*(.7/(1+k*.12)),exc:false,xf:null,trail:[]});k+=1}}
  function build(){S.res=flResonances(S.Z);S.data=!!EM[S.Z]&&S.res.length>0;if(!S.data)flagData(S.Z,false);
   S.rings=S.data?flRings(S.Z,S.res):[];layout();ticks();showWl();
   if(!S.data){say(EM[S.Z]?"Für dieses Atom gibt es in den Daten keine Resonanz im Bereich 30 bis 1000 nm.":"Für dieses Atom liegen keine Daten vor.");return}
@@ -709,8 +709,15 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
    b.innerHTML='<i style="background:'+color(r.w)+'"></i>'+fmt(r.w)+" nm";b.onclick=()=>{sl.value=r.w;showWl()};c.appendChild(b)})}
  function load(Z){mark(Z);S.Z=Z;S.data=false;S.rings=[];S.els=[];S.res=[];ticks();say("Daten werden geladen …");ensureData(Z);
   const t=setInterval(()=>{if(S.Z!==Z){clearInterval(t);return}if(LOADED[Z]===2){clearInterval(t);build()}},120)}
- const jump=(from,to)=>{const e=S.els.filter(x=>x.tok===from).sort((a,b)=>b.r-a.r)[0]||S.els.filter(x=>!x.exc).sort((a,b)=>b.r-a.r)[0];
-  if(!e)return null;if(to){e.tok=to;e.tr=ringR(to)}return e};
+ const pick=from=>S.els.filter(x=>x.tok===from).sort((a,b)=>b.r-a.r)[0]||S.els.filter(x=>!x.exc).sort((a,b)=>b.r-a.r)[0]||null;
+ /* Übergangsbahn: Halbellipse zwischen zwei Ringen (Keplersche Gleichung), wie in der Sprung-Simulation */
+ const kepler=(M,ec)=>{let E=M;for(let i=0;i<30;i++)E-=(E-ec*Math.sin(E)-M)/(1-ec*Math.cos(E));return E};
+ const xfPos=x=>{const f=Math.min(1,x.t/x.T),M=x.up?Math.PI*f:Math.PI+Math.PI*f,E=kepler(M,x.e);
+  return{r:x.a*(1-x.e*Math.cos(E)),ang:x.thp+2*Math.atan2(Math.sqrt(1+x.e)*Math.sin(E/2),Math.sqrt(1-x.e)*Math.cos(E/2))}};
+ const startXf=(e,tok)=>{if(!e||!tok)return;const r1=e.r,r2=ringR(tok);e.tok=tok;e.tr=r2;if(Math.abs(r2-r1)<3)return;
+  const up=r2>r1,lo=Math.min(r1,r2),hi=Math.max(r1,r2);e.w=Math.abs(e.w)||.5;
+  e.xf={up,a:(lo+hi)/2,e:(hi-lo)/(hi+lo),thp:up?e.a:e.a+Math.PI,T:1.1+1.1*(hi-lo)/R(),t:0}};
+ const xfDone=async e=>{while(e&&e.xf)await sleep(30)};
  const step=d=>{const w=+sl.value,rs=S.res.map(r=>r.w).sort((a,b)=>a-b);
   const n=d>0?rs.find(x=>x>w+.05):[...rs].reverse().find(x=>x<w-.05);if(n){sl.value=n;showWl()}};
  $("fl-next").onclick=()=>step(1);$("fl-prev").onclick=()=>step(-1);
@@ -719,27 +726,32 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   if(S.busy||!S.data)return;S.busy=true;fire.disabled=true;lock(true);
   const w=+sl.value,cx=S.W/2,cy=S.H/2,tol=Math.max(.6,w*.002),lv=EM[S.Z];
   const hit=S.res.filter(r=>Math.abs(r.w-w)<=tol).sort((a,b)=>Math.abs(a.w-w)-Math.abs(b.w-w))[0];
-  const ph={x:-40,y:cy,vx:Math.min(320,S.W*.55),vy:0,w,life:1,in:true};S.ph.push(ph);
+  const mv0=hit?flMove(lv[hit.i][1],lv[hit.j][1]):null,e=hit?pick(mv0.to):null;
+  let vx=Math.min(320,S.W*.55),vy=0,tHit=0;
+  if(hit&&e){const vp=vx,org={x:-40,y:cy},om=e.w*(e.exc?.6:1),P=u=>({x:cx+Math.cos(e.a+om*u)*e.r,y:cy+Math.sin(e.a+om*u)*e.r});
+   let t=Math.hypot(P(0).x-org.x,P(0).y-org.y)/vp;for(let i=0;i<20;i++){const q=P(t);t=Math.hypot(q.x-org.x,q.y-org.y)/vp}
+   const q=P(t),Ld=Math.hypot(q.x-org.x,q.y-org.y);vx=(q.x-org.x)/Ld*vp;vy=(q.y-org.y)/Ld*vp;tHit=t}
+  const ph={x:-40,y:cy,vx,vy,w,life:1,in:true,age:0};S.ph.push(ph);
   say("Photon mit "+fmt(w)+" nm ("+fmt(FL_HC/w,2)+" eV)"+kind(w)+" fliegt auf das Atom zu …");
   const stop=hit?cx-R()*.35:S.W+60;
-  while(ph.x<stop)await sleep(30);
+  if(hit&&e){while(ph.age<tHit)await sleep(30)}else while(ph.x<stop)await sleep(30);
   if(!hit){const near=S.res.length?S.res.reduce((a,r)=>Math.abs(r.w-w)<Math.abs(a.w-w)?r:a):null;
    say("Keine Resonanz: Das Photon fliegt durch."+(near?"\nDie nächste Resonanz liegt bei "+fmt(near.w)+" nm, also "+fmt(Math.abs(FL_HC/w-FL_HC/near.w),2)+" eV daneben.":""));
    S.ph=S.ph.filter(p=>p!==ph);S.busy=false;fire.disabled=false;lock(false);return}
   /* Absorption */
-  S.ph=S.ph.filter(p=>p!==ph);S.flash.push({x:cx,y:cy,t:0,c:color(w)});
-  const mv0=flMove(lv[hit.i][1],lv[hit.j][1]),e=jump(mv0.to,mv0.from);if(e){e.exc=true;S.act=e}
+  S.ph=S.ph.filter(p=>p!==ph);S.flash.push({x:e?cx+Math.cos(e.a)*e.r:cx,y:e?cy+Math.sin(e.a)*e.r:cy,t:0,c:color(w)});
+  if(e){e.exc=true;S.act=e;startXf(e,mv0.from)}
   S.hl=new Set([mv0.to,mv0.from].filter(Boolean));
   say("Resonanz! Das Photon wird absorbiert."+(mv0.from?"\nEin Elektron springt von "+mv0.to+" nach "+mv0.from+".":"\nDas Atom ist jetzt angeregt."));
-  await sleep(1500);
+  await xfDone(e);await sleep(900);
   let cur=hit.i,nx,n=0,seen=[],emitted=[];
   while((nx=flNext(S.Z,cur))&&n++<12){
    const j=nx[0],dE=lv[cur][0]-lv[j][0],w2=FL_HC/dE,mv=flMove(lv[cur][1],lv[j][1]),a=Math.random()*Math.PI*2;
-   S.ph.push({x:cx,y:cy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,w:w2,life:1,in:false});
-   if(e&&mv.to){e.tok=mv.to;e.tr=ringR(mv.to)}S.hl=new Set([mv.from,mv.to].filter(Boolean));
+   S.ph.push({x:e?cx+Math.cos(e.a)*e.r:cx,y:e?cy+Math.sin(e.a)*e.r:cy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,w:w2,life:1,in:false});
+   if(e&&mv.to)startXf(e,mv.to);S.hl=new Set([mv.from,mv.to].filter(Boolean));
    seen.push(fmt(w2)+" nm"+kind(w2));emitted.push(w2);cur=j;
    say("Das Elektron fällt zurück"+(mv.from&&mv.to?" ("+mv.from+" → "+mv.to+")":"")+" und sendet ein Photon aus:\n"+seen.join("\n"));
-   await sleep(1600)}
+   await xfDone(e);await sleep(700)}
   const isGround=lv[cur][1]===lv.reduce((a,l)=>l[0]<a[0]?l:a)[1];
   if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();S.act=null;
   say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Er zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
@@ -748,27 +760,46 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  document.querySelectorAll(".fl-seg button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;document.querySelectorAll(".fl-seg button").forEach(x=>x.classList.toggle("on",x===b))});
  /* Zeichnen */
  const glow=(x,y,r,c,a)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");ctx.globalAlpha=a;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1};
- /* Orbitale: Punktwolken |P_l(cos θ)|² mit Radialverteilung, Vorzeichen als Farbe */
+ /* Orbitale: 90-%-Isofläche der Wasserstoff-Dichte R_nl(r)²·P_l(cos θ)² (Rotationsfläche um die z-Achse) */
  const leg=(l,x)=>{let a=1,b=x;if(l===0)return 1;for(let k=2;k<=l;k++){const c=((2*k-1)*x*b-(k-1)*a)/k;a=b;b=c}return b};
- const cloudOf=tok=>{const l=L.indexOf(tok.replace(/\d+/,"")),N=900,k=2*l+3,pts=new Float32Array(N*4);let i=0;
-  while(i<N){let g=0;for(let q=0;q<k;q++)g-=Math.log(1-Math.random());const r=g/k;if(r>2.3)continue;
-   const x=Math.random()*2-1,pl=leg(l,x);if(Math.random()>pl*pl)continue;const sn=Math.sqrt(1-x*x),ph=Math.random()*Math.PI*2;
-   pts[i*4]=sn*Math.cos(ph)*r;pts[i*4+1]=sn*Math.sin(ph)*r;pts[i*4+2]=x*r;pts[i*4+3]=pl>=0?1:-1;i++}return pts};
+ const lag=(k,al,x)=>{if(k<=0)return 1;let a=1,b=1+al-x;for(let i=2;i<=k;i++){const c=((2*i-1+al-x)*b-(i-1+al)*a)/i;a=b;b=c}return b};
+ const Rnl=(n,l,r)=>{const x=2*r/n;return Math.pow(x,l)*Math.exp(-x/2)*lag(n-l-1,2*l+1,x)};
+ function isoOf(tok){const n=+tok.match(/^\d+/)[0],l=Math.max(0,L.indexOf(tok.replace(/\d+/,""))),NT=56,NR=320,NG=160,rmax=3*n*n+12,dr=rmax/NR;
+  const d=new Float64Array(NR*NG),wt=new Float64Array(NR*NG);let tot=0,mx=0;
+  for(let i=0;i<NG;i++){const th=(i+.5)*Math.PI/NG,p=leg(l,Math.cos(th)),w=Math.sin(th);
+   for(let k=0;k<NR;k++){const r=(k+.5)*dr,R=Rnl(n,l,r),v=R*R*p*p,q=v*r*r*w;d[i*NR+k]=v;wt[i*NR+k]=q;tot+=q;if(v>mx)mx=v}}
+  /* Schwellwert c: 90 % der Wahrscheinlichkeit liegen in den Gebieten mit Dichte >= c */
+  let lo=0,hi=mx;for(let it=0;it<40;it++){const c=(lo+hi)/2;let s=0;for(let q=0;q<d.length;q++)if(d[q]>=c)s+=wt[q];if(s>.9*tot)lo=c;else hi=c}
+  const c=lo,rc=new Float32Array(NT+1),sg=new Int8Array(NT+1),mean=(3*n*n-l*(l+1))/2;
+  for(let t=0;t<=NT;t++){const th=t*Math.PI/NT,p=leg(l,Math.cos(th));let rr=0;
+   for(let k=NR;k>=0;k--){const r=k*dr,R=Rnl(n,l,r);if(R*R*p*p>=c){rr=r;break}}
+   rc[t]=rr/mean;sg[t]=(p*Rnl(n,l,Math.max(rr*.97,dr))>=0)?1:-1}
+  return{rc,sg,NT}}
  function drawOrb(dt,cx,cy){
   for(const t of S.rings){const c=S.cnt[t]||0;if(!c)continue;const r=ringR(t),g=ctx.createRadialGradient(cx,cy,Math.max(1,r-9),cx,cy,r+9);
    g.addColorStop(0,"rgba(110,170,255,0)");g.addColorStop(.5,"rgba(110,170,255,"+(.05+.012*Math.min(c,6))+")");g.addColorStop(1,"rgba(110,170,255,0)");
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r+9,0,7);ctx.fill()}
   if(!S.act||!S.els.includes(S.act))S.act=S.els.length?S.els.reduce((a,b)=>flE(b.home)>flE(a.home)?b:a):null;
-  const act=S.act;if(act&&!S.clouds.has(act.tok))S.clouds.set(act.tok,{tok:act.tok,a:0,pts:cloudOf(act.tok)});
-  const yaw=S.t*.4,cy1=Math.cos(yaw),sy1=Math.sin(yaw),ct=Math.cos(.5),st=Math.sin(.5);
+  const act=S.act;if(act&&!S.clouds.has(act.tok))S.clouds.set(act.tok,{tok:act.tok,a:0,m:isoOf(act.tok)});
+  const yaw=S.t*.35,cyw=Math.cos(yaw),syw=Math.sin(yaw),tilt=.55,ct=Math.cos(tilt),st=Math.sin(tilt),NP=40;
   ctx.globalCompositeOperation="lighter";
   for(const[t,c]of S.clouds){const on=act&&c.tok===act.tok;c.a+=((on?1:0)-c.a)*Math.min(1,dt*3.5);if(!on&&c.a<.02){S.clouds.delete(t);continue}
-   const R0=ringR(c.tok),P=c.pts,exc=act&&on&&act.exc;
-   for(let i=0;i<P.length;i+=4){const x1=P[i]*cy1+P[i+2]*sy1,z1=-P[i]*sy1+P[i+2]*cy1,y2=P[i+1]*ct-z1*st,z2=P[i+1]*st+z1*ct;
-    const al=(.16+.22*(z2+1)/2)*c.a;ctx.fillStyle=P[i+3]>0?(exc?"rgba(255,225,110,"+al+")":"rgba(120,190,255,"+al+")"):(exc?"rgba(255,150,70,"+al+")":"rgba(255,160,100,"+al+")");
-    ctx.fillRect(cx+x1*R0-1,cy+y2*R0-1,2,2)}}
+   const R0=ringR(c.tok),m=c.m,NT=m.NT,exc=act&&on&&act.exc,X=new Float32Array((NT+1)*(NP+1)),Y=new Float32Array((NT+1)*(NP+1)),D=new Float32Array((NT+1)*(NP+1));
+   let big=1e-6;for(let i=0;i<=NT;i++)if(m.rc[i]>big)big=m.rc[i];
+   for(let i=0;i<=NT;i++){const th=i*Math.PI/NT,rr=m.rc[i]*R0,sn=Math.sin(th)*rr,z=Math.cos(th)*rr;
+    for(let j=0;j<=NP;j++){const ph=j*Math.PI*2/NP,x=sn*Math.cos(ph),y=sn*Math.sin(ph),xr=x*cyw-y*syw,yr=x*syw+y*cyw,k=i*(NP+1)+j;
+     X[k]=cx+xr;Y[k]=cy-z*ct+yr*st;D[k]=(yr*ct+z*st)/(R0*big)}}
+   for(const sgn of[1,-1]){const col=sgn>0?(exc?"255,225,110":"120,190,255"):(exc?"255,150,70":"255,160,100");
+    for(let i=0;i<NT;i++){if(m.sg[i]!==sgn||m.rc[i]<1e-4||m.rc[i+1]<1e-4)continue;
+     for(let j=0;j<NP;j++){const a=i*(NP+1)+j,b=a+1,e=a+NP+1,f=e+1,dep=(D[a]+D[b]+D[e]+D[f])/4;
+      ctx.fillStyle="rgba("+col+","+((.05+.13*(1-dep)/2)*c.a)+")";ctx.beginPath();ctx.moveTo(X[a],Y[a]);ctx.lineTo(X[b],Y[b]);ctx.lineTo(X[f],Y[f]);ctx.lineTo(X[e],Y[e]);ctx.closePath();ctx.fill()}}
+    /* Gitterlinien */
+    ctx.strokeStyle="rgba("+col+","+(.38*c.a)+")";ctx.lineWidth=.8;ctx.beginPath();
+    for(let i=0;i<=NT;i++){if(m.sg[i]!==sgn||m.rc[i]<1e-4)continue;if(i%4===0)for(let j=0;j<=NP;j++){const k=i*(NP+1)+j;j?ctx.lineTo(X[k],Y[k]):ctx.moveTo(X[k],Y[k])}}
+    for(let j=0;j<NP;j+=5)for(let i=0;i<=NT;i++){if(m.sg[i]!==sgn||m.rc[i]<1e-4)continue;const k=i*(NP+1)+j;(i===0||m.sg[i-1]!==sgn||m.rc[i-1]<1e-4)?ctx.moveTo(X[k],Y[k]):ctx.lineTo(X[k],Y[k])}
+    ctx.stroke()}}
   ctx.globalCompositeOperation="source-over";
-  if(act){ctx.fillStyle="rgba(200,215,245,.75)";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(act.tok+(act.exc?" (angeregt)":""),cx,cy+R()+12);ctx.textAlign="left"}}
+  if(act){ctx.fillStyle="rgba(200,215,245,.75)";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(act.tok+" · 90 %-Isofläche"+(act.exc?" (angeregt)":""),cx,cy+R()+12);ctx.textAlign="left"}}
  let last=0;
  function frame(ts){requestAnimationFrame(frame);if(!document.body.classList.contains("page-fluoreszenz")){last=ts;return}
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;S.t+=dt;const W=S.W,H=S.H,cx=W/2,cy=H/2;ctx.clearRect(0,0,W,H);
@@ -779,7 +810,12 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   glow(cx,cy,34,"rgba(255,160,60,.9)",.75+.1*Math.sin(S.t*2));ctx.fillStyle="#ffb35c";ctx.beginPath();ctx.arc(cx,cy,9,0,7);ctx.fill();
   ctx.fillStyle="rgba(10,10,20,.85)";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.fillText(S.data?EL[S.Z-1][0]:"",cx,cy+3.5);ctx.textAlign="left";
   /* Elektronen */
-  for(const e of S.els){e.a+=e.w*dt*(e.exc?.6:1);e.r+=(e.tr-e.r)*Math.min(1,dt*5);if(S.mode!=="bohr")continue;const x=cx+Math.cos(e.a)*e.r,y=cy+Math.sin(e.a)*e.r;
+  for(const e of S.els){
+   if(e.xf){e.xf.t+=dt;const q=xfPos(e.xf);e.r=q.r;e.a=q.ang;if(e.xf.t>=e.xf.T){e.xf=null;e.r=e.tr}}
+   else{e.a+=e.w*dt*(e.exc?.6:1);e.r+=(e.tr-e.r)*Math.min(1,dt*5)}
+   if(S.mode!=="bohr")continue;const x=cx+Math.cos(e.a)*e.r,y=cy+Math.sin(e.a)*e.r;
+   if(e.xf||e.exc){e.trail.push([x,y]);if(e.trail.length>70)e.trail.shift()}else if(e.trail.length)e.trail.shift();
+   for(let i=1;i<e.trail.length;i++){ctx.strokeStyle="rgba(255,226,122,"+(i/e.trail.length*.55)+")";ctx.lineWidth=1+3*i/e.trail.length;ctx.beginPath();ctx.moveTo(e.trail[i-1][0],e.trail[i-1][1]);ctx.lineTo(e.trail[i][0],e.trail[i][1]);ctx.stroke()}
    if(e.exc){glow(x,y,20,"rgba(255,220,90,1)",.55+.25*Math.sin(S.t*8));ctx.fillStyle="#ffe27a"}else{glow(x,y,10,"rgba(110,170,255,1)",.55);ctx.fillStyle="#cfe3ff"}
    ctx.beginPath();ctx.arc(x,y,e.exc?4.2:3,0,7);ctx.fill()}
   if(S.mode==="orb")drawOrb(dt,cx,cy);
@@ -787,7 +823,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   S.flash=S.flash.filter(f=>(f.t+=dt)<.9);for(const f of S.flash){ctx.strokeStyle=f.c;ctx.globalAlpha=1-f.t/.9;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*R()*1.1,0,7);ctx.stroke();ctx.globalAlpha=1}
   /* Photonen als Wellenpakete */
   S.ph=S.ph.filter(p=>p.x>-80&&p.x<W+80&&p.y>-80&&p.y<H+80&&p.life>0);
-  for(const p of S.ph){p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.in){const d=Math.hypot(p.x-cx,p.y-cy);if(d>R()*1.1)p.life-=dt*.8}
+  for(const p of S.ph){p.x+=p.vx*dt;p.y+=p.vy*dt;p.age=(p.age||0)+dt;if(!p.in){const d=Math.hypot(p.x-cx,p.y-cy);if(d>R()*1.1)p.life-=dt*.8}
    const ang=Math.atan2(p.vy,p.vx),c=color(p.w),len=70,k=Math.max(14,Math.min(34,(p.w)/22+8));
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.globalAlpha=Math.max(0,p.life);ctx.beginPath();
    for(let u=-len;u<=0;u+=2){const env=Math.exp(-Math.pow((u+len/2)/(len/3.2),2)),y=Math.sin((u/k)*Math.PI*2-0)*9*env;u===-len?ctx.moveTo(u,y):ctx.lineTo(u,y)}
