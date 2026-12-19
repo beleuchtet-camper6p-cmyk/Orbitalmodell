@@ -717,8 +717,8 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  const xfPos=x=>{const f=Math.min(1,x.t/x.T),M=x.up?Math.PI*f:Math.PI+Math.PI*f,E=kepler(M,x.e);
   return{r:x.a*(1-x.e*Math.cos(E)),ang:x.thp+2*Math.atan2(Math.sqrt(1+x.e)*Math.sin(E/2),Math.sqrt(1-x.e)*Math.cos(E/2))}};
  const startXf=(e,tok)=>{if(!e||!tok)return;const r1=e.r,r2=ringR(tok);e.tok=tok;e.tr=r2;if(Math.abs(r2-r1)<3)return;
-  /* Teleportation statt Flugbahn: das Elektron erscheint sofort auf dem neuen Ring */
-  e.xf=null;e.r=r2;e.trail=[];S.flash.push({x:S.W/2+Math.cos(e.a)*r2,y:S.H/2+Math.sin(e.a)*r2,t:0,c:"#ffe27a"})};
+  const up=r2>r1,lo=Math.min(r1,r2),hi=Math.max(r1,r2);e.w=Math.abs(e.w)||.5;
+  e.xf={up,a:(lo+hi)/2,e:(hi-lo)/(hi+lo),thp:up?e.a:e.a+Math.PI,T:1.1+1.1*(hi-lo)/R(),t:0}};
  const xfDone=async e=>{while((e&&e.xf)||O.flight)await sleep(30)};
  const step=d=>{const w=+sl.value,rs=S.res.map(r=>r.w).sort((a,b)=>a-b);
   const n=d>0?rs.find(x=>x>w+.05):[...rs].reverse().find(x=>x<w-.05);if(n){sl.value=n;showWl()}};
