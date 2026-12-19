@@ -742,7 +742,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
    say("Keine Resonanz: Das Photon fliegt durch."+(near?"\nDie nächste Resonanz liegt bei "+fmt(near.w)+" nm, also "+fmt(Math.abs(FL_HC/w-FL_HC/near.w),2)+" eV daneben.":""));
    S.ph=S.ph.filter(p=>p!==ph);S.busy=false;fire.disabled=false;lock(false);return}
   /* Absorption */
-  S.ph=S.ph.filter(p=>p!==ph);const q0=e?elecXY(e):[cx,cy];S.flash.push({x:q0[0],y:q0[1],t:0,c:color(w)});
+  S.ph=S.ph.filter(p=>p!==ph);const q0=e?elecXY(e):[cx,cy];if(S.mode!=="orb")S.flash.push({x:q0[0],y:q0[1],t:0,c:color(w)});
   if(e){e.exc=true;S.act=e;startMove(e,mv0.from)}
   S.hl=new Set([mv0.to,mv0.from].filter(Boolean));
   say("Resonanz! Das Photon wird absorbiert."+(mv0.from?"\nEin Elektron springt von "+mv0.to+" nach "+mv0.from+".":"\nDas Atom ist jetzt angeregt."));
@@ -792,8 +792,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
  /* Elektron wird aus der Isofläche geworfen und fliegt auf einem Bogen ins neue Orbital */
  function orbThrow(e,tok){e.tok=tok;e.tr=ringR(tok);
   /* Teleportation statt Flugbahn: das Elektron erscheint sofort im neuen Orbital */
-  O.flight=null;O.tok=tok;O.pt=randPt(tok);O.hold=false;O.next=.5;O.ghost=[];O.pulse.push({tok,pt:O.pt,t:0});
-  const q=orbXY(S.t);S.flash.push({x:q[0],y:q[1],t:0,c:"#ffe27a"})}
+  O.flight=null;O.tok=tok;O.pt=randPt(tok);O.hold=false;O.next=.5;O.ghost=[];O.pulse=[]}
  const startMove=(e,tok)=>{if(S.mode==="orb"&&e&&tok)orbThrow(e,tok);else startXf(e,tok)};
  function drawOrb(dt,cx,cy){
   for(const t of S.rings){const c=S.cnt[t]||0;if(!c)continue;const r=ringR(t),g=ctx.createRadialGradient(cx,cy,Math.max(1,r-9),cx,cy,r+9);
@@ -805,7 +804,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   {const fl=O.flight;O.show=fl?(fl.f>=.7?fl.tok2:null):O.tok;if(O.show&&!S.clouds.has(O.show))S.clouds.set(O.show,{tok:O.show,a:0,m:getIso(O.show)})}
   const yaw=S.t*.35,cyw=Math.cos(yaw),syw=Math.sin(yaw),ct=CT,st=ST,NP=40;
   ctx.globalCompositeOperation="lighter";
-  for(const[t,c]of S.clouds){const on=c.tok===O.show;c.a+=((on?1:0)-c.a)*Math.min(1,dt*3.5);if(!on&&c.a<.02){S.clouds.delete(t);continue}
+  for(const[t,c]of S.clouds){const on=c.tok===O.show;c.a=on?1:0;if(!on){S.clouds.delete(t);continue}
    const R0=ringR(c.tok),m=c.m,NT=m.NT,exc=act&&on&&act.exc,X=new Float32Array((NT+1)*(NP+1)),Y=new Float32Array((NT+1)*(NP+1)),D=new Float32Array((NT+1)*(NP+1));
    let big=1e-6;for(let i=0;i<=NT;i++)if(m.rc[i]>big)big=m.rc[i];
    for(let i=0;i<=NT;i++){const th=i*Math.PI/NT,rr=m.rc[i]*R0,sn=Math.sin(th)*rr,z=Math.cos(th)*rr;
