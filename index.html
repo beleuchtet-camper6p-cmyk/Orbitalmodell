@@ -136,6 +136,10 @@ body.page-fluoreszenz #page-fluoreszenz{display:flex!important;flex-direction:co
 #fl-sl::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5b9bd5}
 #fl-ticks{position:absolute;left:13px;right:13px;top:30px;height:14px;pointer-events:none}
 #fl-ticks i{position:absolute;top:0;width:2px;height:10px;margin-left:-1px;background:#9fb4d8;opacity:.8;border-radius:1px}
+.fl-speed{flex-wrap:nowrap}.fl-speed span{color:#aab3c5;font-size:13px;white-space:nowrap}.fl-speed b{min-width:48px;text-align:right;color:#fff;font-size:14px}
+#fl-speed{flex:1;min-width:0;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y}
+#fl-speed::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#2a3550}#fl-speed::-moz-range-track{height:6px;border-radius:3px;background:#2a3550}
+#fl-speed::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #5b9bd5}#fl-speed::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5b9bd5}
 .fl-chip{min-height:38px!important;padding:0 12px!important;font-size:14px!important}
 .fl-chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
 .exp-panel p{line-height:1.5;max-width:60ch}
@@ -156,6 +160,7 @@ body.page-fluoreszenz #page-fluoreszenz{display:flex!important;flex-direction:co
 <div><div class="fl-top"><b id="fl-wl">589,0 nm</b><span id="fl-ev"></span></div>
 <div class="fl-track"><input type="range" id="fl-sl" min="30" max="1000" step="0.1" value="589" aria-label="Wellenlänge des Photons"><div id="fl-ticks"></div></div></div>
 <div class="fl-row"><button type="button" id="fl-prev" aria-label="Vorherige Resonanz">◀</button><button type="button" id="fl-next" aria-label="Nächste Resonanz">▶</button><span id="fl-hint" style="color:#aab3c5;font-size:13px">Striche unter dem Regler: Resonanzen</span></div>
+<div class="fl-row fl-speed"><span>Geschwindigkeit</span><input type="range" id="fl-speed" min="-2" max="2" step="0.05" value="0" aria-label="Geschwindigkeit der Animation"><b id="fl-speedv">1,0×</b></div>
 <div class="fl-row" id="fl-chips"></div>
 </div></section>
 <section class="panel exp-panel" id="page-phosphoreszenz"><div class="section-head"><div><h2>Phosphoreszenz</h2><p>Das Leuchten dauert an, weil das Atom in einem metastabilen Zustand festhängt.</p></div></div><p>Dieses Experiment wird noch gebaut. Geplant: metastabile Niveaus markieren, Lebensdauern anzeigen und das Spektrum über einen Zeitregler nachleuchten lassen.</p></section>
@@ -654,6 +659,9 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
 (function(){
  const cv=$("fl-cv"),ctx=cv.getContext("2d"),pt=$("fl-pt"),sl=$("fl-sl"),msg=$("fl-msg"),fire=$("fl-fire");
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),fmt=(x,d=1)=>x.toFixed(d).replace(".",",");
+  /* Geschwindigkeit: Faktor 0,25 bis 4; skaliert die Zeit der Animation und die Wartezeiten im Ablauf */
+  let SP=1;const sleepS=ms=>sleep(ms/SP),spd=$("fl-speed");
+  spd.oninput=()=>{SP=Math.pow(2,+spd.value);$("fl-speedv").textContent=fmt(SP,SP<1?2:1)+"×"};
  const S={Z:11,res:[],rings:[],els:[],ph:[],flash:[],hl:new Set(),busy:false,t:0,W:600,H:380,data:false,mode:"bohr",cnt:{},act:null,clouds:new Map()};
  const wlRGB=w=>{let r=0,g=0,b=0;
   if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
@@ -746,7 +754,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   if(e){e.exc=true;S.act=e;startMove(e,mv0.from)}
   S.hl=new Set([mv0.to,mv0.from].filter(Boolean));
   say("Resonanz! Das Photon wird absorbiert."+(mv0.from?"\nEin Elektron springt von "+mv0.to+" nach "+mv0.from+".":"\nDas Atom ist jetzt angeregt."));
-  await xfDone(e);await sleep(900);
+  await xfDone(e);await sleepS(900);
   let cur=hit.i,nx,n=0,seen=[],emitted=[];
   while((nx=flNext(S.Z,cur))&&n++<12){
    const j=nx[0],dE=lv[cur][0]-lv[j][0],w2=FL_HC/dE,mv=flMove(lv[cur][1],lv[j][1]),a=Math.random()*Math.PI*2;
@@ -754,7 +762,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
    if(e&&mv.to)startMove(e,mv.to);S.hl=new Set([mv.from,mv.to].filter(Boolean));
    seen.push(fmt(w2)+" nm"+kind(w2));emitted.push(w2);cur=j;
    say("Das Elektron fällt zurück"+(mv.from&&mv.to?" ("+mv.from+" → "+mv.to+")":"")+" und sendet ein Photon aus:\n"+seen.join("\n"));
-   await xfDone(e);await sleep(700)}
+   await xfDone(e);await sleepS(700)}
   const isGround=lv[cur][1]===lv.reduce((a,l)=>l[0]<a[0]?l:a)[1];
   if(e){e.exc=false;if(isGround){e.tok=e.home;e.tr=ringR(e.home)}}S.hl=new Set();S.act=null;
   say(seen.join("\n")+"\n"+(isGround?(emitted.some(x=>Math.abs(x-w)>2)?"Das ausgesendete Licht hat eine andere Wellenlänge als das eingestrahlte: Fluoreszenz.":"Das Atom sendet dieselbe Wellenlänge zurück (Resonanzfluoreszenz).")+" Das Atom ist wieder im Grundzustand.":"Das Elektron bleibt in einem metastabilen Zustand hängen. Dieser Zustand zerfällt erst sehr langsam, das wäre Phosphoreszenz."));
@@ -836,7 +844,7 @@ function flRings(Z,res){const gset=Object.keys(ground(Z)),extra=new Set(),lv=EM[
   if(act){ctx.fillStyle="rgba(200,215,245,.75)";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText((O.show||O.tok||"")+" · 90 %-Isofläche"+(act.exc?" (angeregt)":""),cx,cy+R()+12);ctx.textAlign="left"}}
  let last=0;
  function frame(ts){requestAnimationFrame(frame);if(!document.body.classList.contains("page-fluoreszenz")){last=ts;return}
-  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;S.t+=dt;const W=S.W,H=S.H,cx=W/2,cy=H/2;ctx.clearRect(0,0,W,H);
+  const dt=Math.min(.05,(ts-last)/1000||0)*SP;last=ts;S.t+=dt;const W=S.W,H=S.H,cx=W/2,cy=H/2;ctx.clearRect(0,0,W,H);
   /* Ringe */
   if(S.mode==="bohr")S.rings.forEach(t=>{const r=ringR(t),on=S.hl.has(t);ctx.strokeStyle=on?"rgba(255,213,74,.85)":"rgba(160,185,235,.16)";ctx.lineWidth=on?2:1;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
    ctx.fillStyle=on?"#ffd54a":"rgba(170,190,230,.5)";ctx.font="10px system-ui";ctx.fillText(t,cx+r*.707+3,cy-r*.707-2)});
